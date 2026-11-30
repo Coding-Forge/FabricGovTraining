@@ -11,9 +11,7 @@ day. Sending a checklist is not readiness verification.
 
 Resolve the [original scope gate](00_delivery_plan.md#5-scope-decision-gate):
 RTI versus Session 04 purpose, three-hour duration, named audience, synthetic
-data approval, delivery ownership, and carry-over clinic. Confirm whether the
-tentative December 7, 1:00-4:00 PM ET hold is approved and resolve the
-2:00-2:30 conflict or assign a backup for that complete block.
+data approval, delivery ownership, and carry-over clinic.  
 
 The documents use RTI as a working assumption. They do not establish customer
 approval. Do not send a final agenda until scope and delivery mode are agreed.
@@ -100,4 +98,6 @@ Choose hands-on only for tested participant paths; presenter demonstration
 only for tested presenter paths. Otherwise agree offline/design delivery.
 Record the decision, reviewer, date and limitations in the
 [runbook](artifacts/runbook.md). On delivery day perform a short access and
-target check, not first-time provisioning.
+target check, not first-time provisioning.  
+
+contact: ME
