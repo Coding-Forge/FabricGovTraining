@@ -1,0 +1,178 @@
+[EXTERNAL] RE: Leidos | Fabric Training Session 3: Low-code Fabric Data Engineering
+External
+Estess, Ed [US-US]<Edward.U.Estess@leidos.com>
+
+Brandon Campbell;Simpson, Ken J. [US-US] <Kenneth.J.Simpson@leidos.com>
+Ashlee Teater
+Ashlee, any chance we can get the next Fabric training session set up for next week sometime?   Either Wednesday (11/18) or Friday(11/20) from 11-2pm ET? 
+
+
+Topics left over from last session:
+
+Shortcuts and Mirroring 
+Deep dive into Direct Lake semantic models.  
+Q&A session
+
+Possible other topics:
+Tenant Enablement, Identity, Licensing & Workspace Access (90 min)
+
+Copilot – Now that it has showed up in our Tenant.  Basic overview with Q&A
+
+Security, Network, Compliance & Governance (120 min)
+
+Operational Readiness, Adoption & Support: downstream of the pilot.
+
+
+
+
+Please advise if either of those dates works for you
+
+Thanks, Ed
+
+Ed Estess | Leidos
+
+Power Platform BI Lead | Business Insights & Optimization Solutions (BIOS)
+
+Chief Information Office (CIO) | Technology Capability & Service Delivery (TC&SD)
+
+estesse@leidos.com | www.leidos.com | l_bios@leidos.com
+
++1 (858) 826-7652 O
+
+ 
+
+ 
+
+ 
+
+From: Estess, Ed [US-US] <Edward.U.Estess@leidos.com>
+Sent: Thursday, October 29, 2026 9:55 AM
+To: Brandon Campbell <Brandon.Campbell@microsoft.com>; Simpson, Ken J. [US-US] <Kenneth.J.Simpson@leidos.com>
+Cc: Dave, Shamal H. [US-US] <Shamal.H.Dave@leidos.com>; Reidelbach, Justin [US-US] <Charles.J.Reidelbach@leidos.com>; Bunn, Matt [US-US] <matt.c.bunn@leidos.com>; Motala, Carolina [US-US] <carolina.motala@leidos.com>; Widlake, Nathaniel T. [US-US] <Nathaniel.T.Widlake@leidos.com>; Birurakis, Alex [US-US] <Alexandra.M.Birurakis@leidos.com>; DuLuard, Heather C. [US-US] <Heather.DuLuard@leidos.com>; Ashlee Teater <ashleeteater@microsoft.com>
+Subject: RE: Leidos | Fabric Training Session 3: Low-code Fabric Data Engineering
+
+ 
+
+Brandon, I wanted to thank you again for the training session 3 and putting all the excellent material together.  It was an extensive deep dive into the process engineering for our use case and really helped us understand the decision points on when to use a Data Warehouse vs LakeHouse, Gen2 dataflow vs Notebook, etc.
+
+ 
+
+We will continue to work thru the slides we did not get due to the fact we asked to change the focus of the session after slide 20 of the low code fabric engineering PPT.  We appreciate all the time you spend on these materials. It’s a lot to digest but we are feeling more comfortable with the main workloads of Fabric.
+
+ 
+
+Tool                                     Role                                                                                                                                            
+
+Lakehouse                       Spark/Delta storage and engineering layer, with a SQL analytics endpoint        
+Warehouse                      T-SQL serving layer
+Pipelines                           Orchestration and Copy            
+Dataflow Gen2                Low-code Power Query transforms      
+Notebooks                       Code-first transforms and data science
+ 
+
+At the end of the session you touched on the concepts of Shortcuts and Mirroring but we will need more detail on those in future sessions.  Additionally we will want a deep dive into Direct Lake semantic models.  Until then we will continue our own training based on your materials and work with you to come up with a session 4 agenda.
+
+ 
+
+Possible other topics we discussed for future sessions:
+Tenant Enablement, Identity, Licensing & Workspace Access (90 min)
+
+Copilot – Now that it has showed up in our Tenant
+
+Security, Network, Compliance & Governance (120 min)
+
+Operational Readiness, Adoption & Support: downstream of the pilot.
+
+ 
+
+Thanks again for all the help, Ed
+
+Ed Estess | Leidos
+
+Power Platform BI Lead | Business Insights & Optimization Solutions (BIOS)
+
+Chief Information Office (CIO) | Technology Capability & Service Delivery (TC&SD)
+
+estesse@leidos.com | www.leidos.com | l_bios@leidos.com
+
++1 (858) 826-7652 O
+
+ 
+
+ 
+
+From: Brandon Campbell <Brandon.Campbell@microsoft.com>
+Sent: Tuesday, October 27, 2026 4:12 PM
+To: Estess, Ed [US-US] <Edward.U.Estess@leidos.com>; Simpson, Ken J. [US-US] <Kenneth.J.Simpson@leidos.com>
+Cc: Dave, Shamal H. [US-US] <Shamal.H.Dave@leidos.com>; Reidelbach, Justin [US-US] <Charles.J.Reidelbach@leidos.com>; Bunn, Matt [US-US] <matt.c.bunn@leidos.com>; Motala, Carolina [US-US] <carolina.motala@leidos.com>; Widlake, Nathaniel T. [US-US] <Nathaniel.T.Widlake@leidos.com>; Birurakis, Alex [US-US] <Alexandra.M.Birurakis@leidos.com>; DuLuard, Heather C. [US-US] <Heather.DuLuard@leidos.com>; Ashlee Teater <ashleeteater@microsoft.com>
+Subject: EXTERNAL: Re: Leidos | Fabric Training Session 3: Low-code Fabric Data Engineering
+
+ 
+
+I have included several zip files that you can pull down. You can find them at this location: Releases · Coding-Forge/FabricGovTraining Let me know if you have any issues getting the material. Regards, -Brandon From: Brandon Campbell Sent: Wednesday,
+
+
+I have included several zip files that you can pull down.
+
+You can find them at this location: Releases · Coding-Forge/FabricGovTraining
+
+ 
+
+Let me know if you have any issues getting the material.
+
+ 
+
+Regards,
+
+-Brandon
+
+ 
+
+From: Brandon Campbell
+Sent: Wednesday, October 21, 2026 8:54 AM
+To: Edward.U.Estess@leidos.com <Edward.U.Estess@leidos.com>; Kenneth.J.Simpson@leidos.com <Kenneth.J.Simpson@leidos.com>
+Cc: Dave, Shamal H. [US-US] <Shamal.H.Dave@leidos.com>; Reidelbach, Justin [US-US] <Charles.J.Reidelbach@leidos.com>; Bunn, Matt [US-US] <matt.c.bunn@leidos.com>; Motala, Carolina [US-US] <carolina.motala@leidos.com>; Widlake, Nathaniel T. [US-US] <Nathaniel.T.Widlake@leidos.com>; Birurakis, Alex [US-US] <Alexandra.M.Birurakis@leidos.com>; DuLuard, Heather C. [US-US] <Heather.DuLuard@leidos.com>; Ashlee Teater <ashleeteater@microsoft.com>
+Subject: Leidos | Fabric Training Session 3: Low-code Fabric Data Engineering
+When: Wednesday, October 28, 2026 11:00 AM-2:00 PM.
+Where: Microsoft Teams Meeting
+
+ 
+
+Thanks, Ed and Ken. We have confirmed Wednesday, October 28, from 11:00 AM–2:00 PM ET.
+
+Session 3: Low-code Fabric data engineering
+
+Choosing between Lakehouse and Warehouse
+Dataflow Gen2, pipelines, and copy jobs
+Practical bronze, silver, and gold patterns
+Curated tables, views, and reconciliation with T-SQL
+Semantic models and governed Power BI consumption
+Scheduling, monitoring, workspace roles, naming, and lifecycle
+Notebooks where Power Query or SQL is insufficient, using reusable starter patterns
+Brandon will lead the session. Looking forward to continuing the discussion.
+
+ 
+
+________________________________________________________________________________
+
+Microsoft Teams meeting
+
+Join: https://teams.microsoft.com/meet/2810638738495025?p=f74lhcqdqzhSXP4zCH
+
+Meeting ID: 281 063 873 849 502 5
+
+Passcode: pd3W3vu7
+
+Need help? | System reference
+
+Dial in by phone
+
++1 323-849-4874,,423051933# United States, Los Angeles
+
+Find a local number
+
+Phone conference ID: 423 051 933#
+
+For organizers: Meeting options | Reset dial-in PIN
+
+________________________________________________________________________________
