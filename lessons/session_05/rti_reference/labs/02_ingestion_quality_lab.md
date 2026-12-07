@@ -9,9 +9,9 @@
 Use Lab 1's unchanged default raw file and a new output directory:
 
 ```bash
-python lessons/session_05/code/event_quality.py \
-  --input lessons/session_05/rehearsal/pair01/raw.jsonl \
-  --output-dir lessons/session_05/rehearsal/pair01/quality \
+python lessons/session_05/rti_reference/code/event_quality.py \
+  --input lessons/session_05/rti_reference/rehearsal/pair01/raw.jsonl \
+  --output-dir lessons/session_05/rti_reference/rehearsal/pair01/quality \
   --late-after-seconds 120
 ```
 

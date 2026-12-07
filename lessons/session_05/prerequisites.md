@@ -1,103 +1,75 @@
-# Session 05: Mandatory pre-delivery setup
+# Session 05 readiness and setup
 
-**Owners:** Presenter, customer coordinator, Azure/Fabric administrators, and
-lab facilitator. **Readiness:** Not yet signed off.
+**Status:** Tenant paths not tested by this package. No delivery sign-off yet.
 
-Complete setup before delivery day. The presenter must check with customer
-owners **3-5 business days beforehand** and reconfirm on the preceding business
-day. Sending a checklist is not readiness verification.
+## Presenter and customer check-in
 
-## 1. Confirm the engagement
+Check with customer owners 3-5 business days before delivery and reconfirm on
+the preceding business day. Confirm the date, audience, three-hour scope,
+source owner, Fabric administrator, presenter/backup and evidence location.
+Do not inherit the RTI reference package's tentative booking.
 
-Resolve the [original scope gate](00_delivery_plan.md#5-scope-decision-gate):
-RTI versus Session 04 purpose, three-hour duration, named audience, synthetic
-data approval, delivery ownership, and carry-over clinic.  
+Distribute the whole current Session 05 folder through an approved channel.
+Verify participant access to Markdown and CSV files; no Python or package
+installation is required for the core exercises. Keep the optional RTI
+reference out of the participant navigation unless explicitly needed.
 
-The documents use RTI as a working assumption. They do not establish customer
-approval. Do not send a final agenda until scope and delivery mode are agreed.
+## Stage before class
 
-## 2. Prepare the package and local path
-
-Record the repository commit/package snapshot and distribute the entire
-Session 05 folder. Include Session 04 references if notebook fallback is
-selected. Test customer access to the distribution and evidence locations.
-Do not depend on externally shared recordings.
-
-For each pair and presenter:
-
-1. Provide an approved Python 3.9+ environment or a presenter machine for a
-   clearly labeled guided demonstration. No third-party Python packages are
-   required.
-2. Confirm a writable isolated rehearsal folder. Run the commands in
-   [lab setup](labs/README.md), and compare the default answer key.
-3. Verify the tests pass and both raw and classified files are readable.
-4. Check that rerunning into existing paths fails safely. Allocate a fresh
-   folder per run, never overwrite another pair's evidence.
-5. Stage a baseline produced by the actual scripts as recovery evidence.
-   Label it local execution, not tenant execution.
-
-Participant Python availability is not assumed. If policy prevents it, choose
-presenter demonstration with participant prediction/classification. Do not
-install unapproved tools during class.
-
-## 3. Validate the optional tenant path
-
-**No reviewed evidence proves the RTI end-to-end path in GCC High.** The
-customer technical lead must supply actual resource names, identities, paths,
-and approved evidence. Commercial-cloud docs or administrator-only tests are
-not substitutes.
-
-Use [the findings template](artifacts/gcc_high_findings.md) for each capability:
-
-| Gate | Required rehearsal under intended identity | If not ready |
+| Module | Required for live delivery | If not ready |
 | --- | --- | --- |
-| Workspace/capacity/item creation | Sign in, create and reopen required training item | Offline decision/quality exercises |
-| Ingestion and connector | Send finite synthetic input; preserve payload, receipt times, IDs and counts | Local JSONL replay, explicitly not live |
-| Query | Saved query returns contract-typed rows, rejects, duplicates, and latency | Local classification; prepared metric worksheet |
-| Visualization | Intended user opens visual, sees verified refresh and traceable metric | Static answer-key review and visual design |
-| Durable handoff | Same bounded input/window reaches isolated analytical target | Reconciliation design only |
-| Orchestration/monitoring | Approved execution identity runs, observes and retries finite workload | Owner-approved manual local run |
+| Shortcuts | Supported source/format, isolated destination, approved connection, intended-user read and controlled change rehearsed | Reference/copy decision and snapshot worksheet |
+| Mirroring | Supported database source/target, administrator setup, approved change operator, initial load and bounded change test | Change accounting and failure diagnosis worksheet |
+| Direct Lake | Supported exact experience and curated Delta tables, prepared model/report, measures, mode evidence and consumer tests | Model design, DAX walkthrough and freshness trace |
+| Q&A | Question register and named technical/product follow-up owners | Record unanswered questions without guessing |
 
-For any selected live path, prepare its reviewed adapter/query implementation
-and instructions **before class**. Those are not provided in this offline
-build. If unavailable, select the fallback in advance; do not improvise
-endpoints, KQL, or exports during delivery.
+Use [capability records](artifacts/capability_matrix.md) for actual paths,
+identities, test timestamps, modes and evidence. Verify participant actions
+with participant identities, not only an administrator account.
 
-Allocate an isolated training target per pair and a presenter target. Agree
-source-system/event identity scope, ingestion mapping, actual service receipt
-field, accepted/rejected retention, access and cleanup owner. Verify capacity,
-network, connection permissions, and consumer access without granting broad
-administrator privileges. Do not change production networking or security.
-Keep credentials only in approved managed connections, not code or evidence.
+CSV uploads alone do not satisfy the curated-table requirement. The technical
+lead must prepare supported physical table representations and compare them
+with the [scenario](artifacts/scenario.md). Keep source demonstrations
+independent if their integrated route has not been tested.
 
-## 4. Prepare the notebook/SQL alternative honestly
+## Execution cards
 
-Reuse Session 04's [survival guide](../session_04/notebook_survival_guide.md) and
-[quality patterns](../session_04/09_realistic_data_lab.md), not its dataset
-counts or fixed `s04_lab_` tables. Session 05 has a different contract.
+The [optional AdventureWorks exercise](labs/04_optional_adventureworks_mirroring_direct_lake.md)
+has additional source-specific gates for `ingot` on `crucible-forge`: confirm
+AdventureWorksLT tables, eligible Azure SQL tier, managed identity, connection
+permissions, approved networking, actual cloud support and mirrored-column
+compatibility. Computed columns such as LineTotal must not be assumed to
+replicate. It requires a separate rehearsal and additional booked time,
+not extra participant setup for the core exercises.
 
-A Fabric notebook/SQL path requires its own approved mapping, isolated targets,
-quality parity check, and access rehearsal. This build does not include that
-implementation. If it has not been developed and tested, use **local
-classification plus reconciliation design**, not a claim of notebook execution.
-Do not execute Session 04 setup/publication scripts against Session 05 data.
+Before any live lab, the technical lead supplies a reviewed card per module:
 
-## 5. Readiness sign-off
+1. Cloud/workspace, exact source and assigned training target; selected
+   product experience and applicable source-specific documentation.
+2. Named operator, intended learner/consumer roles and approved connection
+   reference without secrets.
+3. Exact rehearsed UI/commands, expected baseline, controlled-change steps and
+   affected keys; creation versus inspection stated explicitly.
+4. Observed timings and a rehearsal-derived stop time; diagnostic checks and
+   fallback when that time is reached.
+5. Approved reset/recovery, evidence retention and cleanup owner.
 
-| Item | Decision / actual evidence | Owner / due date |
-| --- | --- | --- |
-| Purpose, duration, audience, conflict, clinic | Unconfirmed | To assign |
-| Package snapshot and customer access | Not verified | To assign |
-| Pair and presenter local rehearsal | Not verified | To assign |
-| Tenant capability gates selected for delivery | Not verified | To assign |
-| Per-module live/demo/offline/design mode | Not selected | Presenter |
-| Recovery evidence and escalation contacts | Not prepared | To assign |
-| Evidence retention and safe cleanup | Not agreed | Customer owner |
+No card means design mode, not improvised production provisioning. Generic
+lessons here do not replace a source-specific execution card.
 
-Choose hands-on only for tested participant paths; presenter demonstration
-only for tested presenter paths. Otherwise agree offline/design delivery.
-Record the decision, reviewer, date and limitations in the
-[runbook](artifacts/runbook.md). On delivery day perform a short access and
-target check, not first-time provisioning.  
+## Safety and rehearsal
 
-contact: ME
+Use isolated synthetic sources and per-pair targets, or a presenter-owned demo
+where shared writes would collide. Only the approved source operator performs
+changes. Never grant broad roles to rescue a demo, revoke production access,
+store secrets in evidence, or write through a shortcut as an experiment.
+
+Rehearse baseline, each change, model update, intended-consumer result and
+safe recovery. For security tests, prepare approved test users and expected
+allowed/denied results; presenter workspace access is not a consumer test.
+Confirm a source correction can be reset without touching another pair's work.
+
+Record a per-module delivery decision before class. Thirty minutes before
+delivery, recheck access, resource state, prepared evidence, backup coverage
+and question capture. Failed checks select the agreed fallback; participants
+do not spend class installing tools or provisioning missing services.

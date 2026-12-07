@@ -38,6 +38,13 @@ Use the [PySpark field guide](lessons/session_04/08_pyspark_function_reference.m
 
 ## Customer downloads
 
+**Session 05:** [Shortcuts, Mirroring and Direct Lake](lessons/session_05/README.md)
+now follows the carryover topics, with a three-hour presenter guide, three
+guided exercises and dedicated Q&A. Optional administration, Copilot,
+governance and readiness workshops remain separate. Tenant execution is not
+yet verified. The former RTI package is retained as a separate reference,
+not the Session 05 delivery. Session 05 is not included in the v1.0.0 release.
+
 Download the [v1.0.0 release](https://github.com/Coding-Forge/FabricGovTraining/releases/tag/v1.0.0), or get the [complete customer package ZIP](https://github.com/Coding-Forge/FabricGovTraining/releases/download/v1.0.0/FabricGovTraining-v1.0.0.zip).
 
 Extract the ZIP before opening the materials so relative links and lab paths work. It includes this README, the Session 03 blueprint, lessons, labs, presentation, PDFs, synthetic data, scripts, and build tools. Internal program planning and the superseded facilitator draft are excluded.

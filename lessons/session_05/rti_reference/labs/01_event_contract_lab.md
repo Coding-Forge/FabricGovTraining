@@ -20,9 +20,9 @@ faults in the first twenty records.
 From the repository root, use your assigned fresh pair folder:
 
 ```bash
-mkdir -p lessons/session_05/rehearsal/pair01
-python lessons/session_05/code/telemetry_producer.py \
-  --output lessons/session_05/rehearsal/pair01/raw.jsonl \
+mkdir -p lessons/session_05/rti_reference/rehearsal/pair01
+python lessons/session_05/rti_reference/code/telemetry_producer.py \
+  --output lessons/session_05/rti_reference/rehearsal/pair01/raw.jsonl \
   --count 60 --seed 5 --rate 0
 ```
 
@@ -35,8 +35,8 @@ Confirm that the duplicate is an exact payload replay, including timestamp.
 Predict a twenty-record stream with only late/out-of-order faults, then run:
 
 ```bash
-python lessons/session_05/code/telemetry_producer.py \
-  --output lessons/session_05/rehearsal/pair01/late_only.jsonl \
+python lessons/session_05/rti_reference/code/telemetry_producer.py \
+  --output lessons/session_05/rti_reference/rehearsal/pair01/late_only.jsonl \
   --count 20 --seed 5 --faults late out_of_order
 ```
 

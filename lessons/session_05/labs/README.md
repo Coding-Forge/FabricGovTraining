@@ -1,70 +1,52 @@
-# Session 05 labs: Setup, evidence and recovery
+# Session 05 lab setup and evidence
 
-**Use:** Participant starting point and facilitator preparation.
-Complete [mandatory prerequisites](../prerequisites.md) before delivery.
-Synthetic data only; no production targets, customer payloads or credentials.
+Start with [prerequisites](../prerequisites.md). The core exercises require
+only the supplied Markdown and CSV files for design mode; no code execution,
+Fabric account or Python installation is needed for that mode.
+For printing, use the [participant workbook](../pdf/session_05_lab_workbook.pdf)
+or the separate [optional AdventureWorks handout](../pdf/session_05_optional_adventureworks_lab.pdf).
+Keep the source package alongside the PDFs for CSV and DAX assets.
 
-## Execution modes
+| Exercise | Practice time | Evidence |
+| --- | ---: | --- |
+| [Shortcuts](01_shortcuts_lab.md) | 15 minutes | Reference/copy decision, access route and correction trace |
+| [Mirroring](02_mirroring_lab.md) | 15 minutes | Key/value change ledger and bounded failure diagnosis |
+| [Direct Lake](03_direct_lake_lab.md) | 25 minutes | Model contract, measures, consumer and freshness checks |
 
-Labs 1 and 2 run locally with Python 3.9+ and no external dependencies.
-Labs 3 and 4 are metric/reconciliation design exercises in this first build.
-A live branch requires separately developed, tenant-validated instructions.
-No KQL pack, service adapter, visual, or reconciliation notebook is included.
+An [optional AdventureWorks mirroring and Direct Lake walkthrough](04_optional_adventureworks_mirroring_direct_lake.md)
+adds 45-60 minutes outside the core agenda. It uses Azure SQL database
+`ingot` on `crucible-forge`, with schema discovery, read-only SQL baseline
+checks and a small sales model. Its expected results come from the actual
+sample database, not the six-order CSV answer key. Live execution requires
+its source-specific preflight and a rehearsed execution card.
 
-For each lab record **participant executed**, **presenter demonstrated**,
-**prepared evidence reviewed**, **design only**, or **blocked**, plus the
-actual environment. A file replay does not validate a service connector.
+Use the [scenario](../artifacts/scenario.md) and its CSV snapshots.
+Read the answer key after making predictions.
+Save a separate copy of the blank [capability record](../artifacts/capability_matrix.md),
+[model contract](../artifacts/semantic_model_contract.md) and
+[question register](../artifacts/questions_and_actions.md) in the approved
+evidence location. Do not edit shared source fixtures or commit completed
+tenant records.
 
-## Prepare one run per pair
+## Select mode per module
 
-Run from the repository root. Replace `pair01` with the assigned pair/run name:
+Record participant executed, presenter demonstrated, prepared evidence
+reviewed, design only or blocked. Capability verified/blocked/not tested/not
+in scope is a separate field. Offline arithmetic does not verify Fabric.
 
-```bash
-python -m unittest discover -s lessons/session_05/code -p 'test_*.py' -v
-mkdir -p lessons/session_05/rehearsal/pair01
-python lessons/session_05/code/telemetry_producer.py \
-  --output lessons/session_05/rehearsal/pair01/raw.jsonl \
-  --count 60 --seed 5
-python lessons/session_05/code/event_quality.py \
-  --input lessons/session_05/rehearsal/pair01/raw.jsonl \
-  --output-dir lessons/session_05/rehearsal/pair01/quality
-```
+Live work requires the technical lead's rehearsed execution card with actual
+targets, exact source-specific steps, operator/consumer roles, expected
+results, bounded stop time and safe recovery. If no card is available, follow
+the included worksheet instead. Never substitute guessed connector commands.
 
-The facilitator rehearses these commands before class; learners perform them
-when directed in Labs 1 and 2. If files are already staged, say so and use a new
-run folder for independent execution. Do not claim inspection as creation.
+Inspecting a prepared object is not independently creating it. A presenter
+demonstration is not participant execution. Switching modes mid-module is
+valid when recorded with the remaining gate.
 
-Expected result: [60 raw, 48 accepted, 12 rejected](../artifacts/expected_results.md).
-Keep raw input separate from quality outputs. The three output files are
-`accepted.jsonl`, `rejected.jsonl`, and `summary.json`; none is a live-store
-export or durable Lakehouse table.
+## Safe reruns
 
-## Evidence and order
-
-| Step | Evidence to save in approved location |
-| --- | --- |
-| Architecture | Completed [decision record](../artifacts/architecture_decision.md) |
-| [Lab 1](01_event_contract_lab.md) | Parameter record, raw JSONL, fault predictions |
-| [Lab 2](02_ingestion_quality_lab.md) | Quality outputs, conservation equation, traced records |
-| [Lab 3](03_operations_lab.md) | Metric contract and visual sketch, or actual validated tenant evidence |
-| [Lab 4](04_reconciliation_lab.md) | Window contract, mismatch worksheet and revision policy |
-| Operations/exit | [Runbook](../artifacts/runbook.md), [findings](../artifacts/gcc_high_findings.md), completion ledger |
-
-Copy the blank record templates to the approved working/evidence location.
-Do not put completed customer-specific records in the public repository.
-
-## Safe rerun and reset
-
-The producer refuses existing output files; the checker refuses an existing
-quality directory. This is intentional evidence protection. Use a new
-`pair01_run02` directory and record whether it is an unchanged replay or changed
-parameters. There is no automatic deletion, append, reset or tenant write.
-
-If a command fails, keep the error and any partial evidence; do not use an
-incomplete summary as a pass. Diagnose Python version, paths, read/write access
-and parameters. Retry into a fresh directory only with the intended scope.
-Do not loosen access controls or overwrite another learner's output.
-
-At the agreed retention date, the owner removes only identified rehearsal
-outputs or training items after review. Never delete a shared workspace or
-recursively clear a broad folder as a lab reset.
+The source owner stages a separate synthetic baseline for each independent
+module or pair. Only that owner applies changes; other participants observe.
+Reset only assigned objects using the reviewed card. Do not delete shared
+sources, mirrors, models or shortcut targets. If reset is not approved,
+inspect prepared evidence rather than attempting a second write sequence.

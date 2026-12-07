@@ -1,71 +1,74 @@
-# Session 05: Real-time decisions and reconcilable telemetry
+# Session 05: Shortcuts, Mirroring and Direct Lake
 
-**Status:** Offline foundation built; RTI delivery scope and GCC High tenant
-execution remain unconfirmed. Tentative delivery: December 7, 2026,
-1:00-4:00 PM ET. The [original delivery plan](00_delivery_plan.md) remains the
-planning source of truth, not evidence that its scope or date was approved.
+**Delivery scope:** Carryover topics from the previous session: Shortcuts and
+Mirroring, a Direct Lake semantic-model deep dive, and dedicated Q&A.
+Tenant enablement, Copilot, governance and operational readiness remain
+[optional follow-ups](optional_workshops.md), not extra required modules.
 
-This package applies the first implementation scope recovered from the prior
-Session 05 discussions: deterministic telemetry, explicit quality rules,
-focused tests, and learner/presenter documents. It extends Session 04 rather
-than repeating notebook fundamentals. Shortcuts, Mirroring, and Direct Lake
-remain a separate clinic unless the customer approves a changed agenda.
+The three-hour delivery includes a ten-minute break and twenty protected
+minutes for Q&A. Date, audience and tenant readiness still require confirmation.
+The Markdown guides are the editable delivery spine; the presentation and
+printable companions below are generated from the Session 05 materials.
 
-**Customer-requested missing topics:** Follow the
-[customer topic build plan](customer_topic_build_plan.md) for Shortcuts,
-Mirroring, Direct Lake, dedicated Q&A and the optional workshops. It proposes
-a distinct delivery track; it is not completed lab content or an approved
-replacement for this RTI agenda.
+## Presentation and printable handouts
 
-**Runnable now:** Python JSONL production and whole-file quality classification.
-**Not supplied or validated:** Live output adapters, KQL query packs, RTI
-visuals, or a stream-to-Lakehouse reconciliation notebook. Later lessons/labs
-provide gated procedures and design exercises, not executable tenant solutions.
-Local replay is not live streaming or Government-cloud capability evidence.
-
-## Start here
-
-| Role | Resource |
+| Resource | Format |
 | --- | --- |
-| Presenter | [Delivery guide](delivery_guide.md), then [mandatory prerequisites](prerequisites.md) |
-| Participant | [Lab setup](labs/README.md), then [event contract lab](labs/01_event_contract_lab.md) |
-| Technical lead | [Ingestion/quality lab](labs/02_ingestion_quality_lab.md) and [tenant findings record](artifacts/gcc_high_findings.md) |
-| Maintainer | [Code guide](code/README.md), [expected results](artifacts/expected_results.md), and tests below |
+| [Presentation with speaker notes](presentation/session_05_shortcuts_mirroring_direct_lake.pptx) | PowerPoint / 36 slides, including optional follow-up |
+| [Presentation slides](pdf/session_05_shortcuts_mirroring_direct_lake.pdf) | Widescreen PDF |
+| [Teaching handbook](pdf/session_05_teaching_handbook.pdf) | Lessons, model contract and answer key |
+| [Participant lab workbook](pdf/session_05_lab_workbook.pdf) | Core labs, evidence templates and illustrated optional lab |
+| [Presenter delivery guide](pdf/session_05_delivery_guide.pdf) | Timing, preflight and recovery |
+| [Optional AdventureWorks lab](pdf/session_05_optional_adventureworks_lab.pdf) | Standalone illustrated handout |
 
-| Lesson | Exercise / evidence |
-| --- | --- |
-| [1. Real-time decision framework](01_realtime_decision_framework.md) | [Architecture decision](artifacts/architecture_decision.md) |
-| [2. Event contract and producer](02_event_contract_and_producer.md) | [Lab 1](labs/01_event_contract_lab.md) |
-| [3. Ingestion and quality](03_ingestion_and_quality.md) | [Lab 2](labs/02_ingestion_quality_lab.md) |
-| [4. Query and operational metrics](04_query_and_operations.md) | [Lab 3](labs/03_operations_lab.md) |
-| [5. Durable reconciliation](05_durable_reconciliation.md) | [Lab 4](labs/04_reconciliation_lab.md) |
-| [6. Operations and GCC High findings](06_operations_and_gcc_high_findings.md) | [Runbook](artifacts/runbook.md) and [findings](artifacts/gcc_high_findings.md) |
-| [7. Exit review](07_exit_review.md) | Completed evidence ledger and owned follow-ups |
-
-## Offline rehearsal
-
-Python 3.9+ and its standard library are sufficient; no package installation,
-Fabric account, endpoint, or credentials are required. From the repository root:
+Rebuild after editing the sources or screenshots:
 
 ```bash
-python -m unittest discover -s lessons/session_05/code -p 'test_*.py' -v
-mkdir -p lessons/session_05/rehearsal/pair01
-python lessons/session_05/code/telemetry_producer.py \
-  --output lessons/session_05/rehearsal/pair01/raw.jsonl
-python lessons/session_05/code/event_quality.py \
-  --input lessons/session_05/rehearsal/pair01/raw.jsonl \
-  --output-dir lessons/session_05/rehearsal/pair01/quality
+python lessons/session_05/artifacts/build_materials.py
 ```
 
-Use a new pair/run folder for each attempt. Existing raw files and quality
-directories are protected against overwrite. Keep generated learner evidence
-out of source control; the local `.gitignore` excludes `rehearsal/`.
+Run from the repository root with the existing publication dependencies
+(`python-pptx`, Pillow, WeasyPrint, markdown-it-py and Pygments) installed.
+The builder creates only Session 05 outputs. Its slide PDF uses the same
+content, line wrapping and layout coordinates as the PowerPoint; it does not
+require an Office installation.
 
-Default result: **60 raw = 48 accepted + 12 rejected**. The 12 include three
-duplicates; do not add duplicates again. Three accepted rows are late, and six
-are out of order; these flags overlap and are not extra rejection categories.
-Compare with the [answer key](artifacts/expected_results.md).
+**Business question:** Should we reference, replicate or copy existing data,
+and how do we expose trusted results through a shared semantic model?
 
-No deck or PDFs are supplied in this first build. Share the complete Session 05
-folder and the linked Session 04 references through an approved accessible
-channel. The existing v1.0.0 release is a Session 03 package, not this session.
+| Start here | Resource |
+| --- | --- |
+| Presenter | [Delivery guide](delivery_guide.md) and [prerequisites](prerequisites.md) |
+| Participant | [Lab setup](labs/README.md) and [scenario/answer key](artifacts/scenario.md) |
+| Technical lead | [Capability and delivery record](artifacts/capability_matrix.md) |
+| Scope and timing | [Delivery plan](00_delivery_plan.md) |
+
+| Module | Minutes | Lesson | Exercise |
+| --- | ---: | --- | --- |
+| Opening and scenario | 10 | [Scenario](artifacts/scenario.md) | Record delivery mode |
+| Shortcuts | 35 | [Reference versus copy](01_shortcuts.md) | [Lab 1](labs/01_shortcuts_lab.md) |
+| Mirroring | 35 | [Replication and source changes](02_mirroring.md) | [Lab 2](labs/02_mirroring_lab.md) |
+| Break | 10 | Facilitator checkpoint | No participant work |
+| Direct Lake | 70 | [Semantic-model deep dive](03_direct_lake_semantic_models.md) | [Lab 3](labs/03_direct_lake_lab.md) |
+| Q&A and follow-up | 20 | [Question and exit guide](04_questions_and_follow_up.md) | [Question register](artifacts/questions_and_actions.md) |
+| **Total** | **180** | | |
+
+**Optional additional exercise:** [AdventureWorks: Azure SQL mirroring and
+Direct Lake](labs/04_optional_adventureworks_mirroring_direct_lake.md) uses
+`ingot` on `crucible-forge` for a sales-model walkthrough and Direct Lake
+discussion. Allow 45-60 additional minutes or schedule a separate follow-up.
+It does not replace the core scenario or extend the required three-hour
+agenda. Confirm the sample schema, source eligibility and actual cloud
+support before live execution; AdventureWorks remains read-only by default.
+
+**Readiness boundary:** Lessons, synthetic CSV snapshots, focused DAX and
+design-mode exercises are included. The optional AdventureWorks guide adds
+source-specific walkthrough instructions, but provisioning and
+Government-cloud capability validation are not supplied. Use live
+steps only with a rehearsed tenant-specific execution card. CSV snapshots
+are inputs and expected results, not Delta tables or evidence of replication.
+
+The former RTI delivery is preserved in [rti_reference/](rti_reference/README.md)
+for separate use. Its telemetry exercises are not Session 05 prerequisites.
+The [scope crosswalk](customer_topic_build_plan.md) supersedes the earlier
+proposal to create a second customer-topic delivery track.

@@ -1,0 +1,6 @@
+-- Create each measure separately in the prepared semantic model.
+Order Count = COUNTROWS ( Orders )
+
+Order Amount = SUM ( Orders[Amount] )
+
+Average Order Amount = DIVIDE ( [Order Amount], [Order Count] )

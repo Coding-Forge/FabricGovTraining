@@ -9,9 +9,9 @@ There is no `requirements.txt` because no external dependencies are needed.
 Run from the repository root; create the destination parent first:
 
 ```bash
-mkdir -p lessons/session_05/rehearsal/pair01
-python lessons/session_05/code/telemetry_producer.py \
-  --output lessons/session_05/rehearsal/pair01/raw.jsonl \
+mkdir -p lessons/session_05/rti_reference/rehearsal/pair01
+python lessons/session_05/rti_reference/code/telemetry_producer.py \
+  --output lessons/session_05/rti_reference/rehearsal/pair01/raw.jsonl \
   --count 60 --seed 5 --rate 0
 ```
 
@@ -35,8 +35,8 @@ Default fault slots repeat every twenty records:
 Use `--faults` with no values for clean data, or list only the named faults:
 
 ```bash
-python lessons/session_05/code/telemetry_producer.py \
-  --output lessons/session_05/rehearsal/pair01/late_only.jsonl \
+python lessons/session_05/rti_reference/code/telemetry_producer.py \
+  --output lessons/session_05/rti_reference/rehearsal/pair01/late_only.jsonl \
   --count 20 --faults late out_of_order
 ```
 
@@ -55,9 +55,9 @@ the original evidence.
 ## Quality checker
 
 ```bash
-python lessons/session_05/code/event_quality.py \
-  --input lessons/session_05/rehearsal/pair01/raw.jsonl \
-  --output-dir lessons/session_05/rehearsal/pair01/quality \
+python lessons/session_05/rti_reference/code/event_quality.py \
+  --input lessons/session_05/rti_reference/rehearsal/pair01/raw.jsonl \
+  --output-dir lessons/session_05/rti_reference/rehearsal/pair01/quality \
   --late-after-seconds 120
 ```
 
