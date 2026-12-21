@@ -45,15 +45,27 @@ class NotebookExampleChecks(unittest.TestCase):
             for stem in (
                 "00_notebook_101", "notebook_troubleshooting", "09_realistic_data_lab",
                 "10_independent_challenge",
-            ) + tuple(stem for stem, _, _ in HANDOUT_NOTEBOOKS)
+            ) + tuple(stem for stem, _, _ in HANDOUT_NOTEBOOKS if stem != "04_warehouse_gold")
             for variant in ("starter", "solution")
         }
+        names.update(
+            f"04_warehouse_gold_{variant}_t-sql.ipynb"
+            for variant in ("starter", "solution")
+        )
+        names.add("notebook_warehouse_staging.ipynb")
         self.assertEqual({path.name for path in NOTEBOOKS.glob("*.ipynb")}, names)
         for name in sorted(names):
             notebook = json.loads((NOTEBOOKS / name).read_text())
             self.assertEqual((notebook["nbformat"], notebook["nbformat_minor"]), (4, 5))
-            self.assertEqual(set(notebook["metadata"]), {"kernelspec", "language_info"})
-            self.assertEqual(notebook["metadata"]["kernelspec"]["name"], "synapse_pyspark")
+            warehouse_sql = name.startswith("04_warehouse_gold_")
+            expected_metadata = {"kernelspec", "language_info"}
+            if warehouse_sql:
+                expected_metadata.add("microsoft")
+            self.assertEqual(set(notebook["metadata"]), expected_metadata)
+            self.assertEqual(
+                notebook["metadata"]["kernelspec"]["name"],
+                "sqldatawarehouse" if warehouse_sql else "synapse_pyspark",
+            )
             self.assertTrue(notebook["cells"], name)
             ids = [cell["id"] for cell in notebook["cells"]]
             self.assertEqual(len(ids), len(set(ids)), name)
@@ -65,7 +77,12 @@ class NotebookExampleChecks(unittest.TestCase):
                 if cell["cell_type"] == "code":
                     self.assertIsNone(cell["execution_count"], name)
                     self.assertEqual(cell["outputs"], [], name)
-                    ast.parse("".join(cell["source"]), filename=f"{name}:cell-{index}")
+                    if warehouse_sql:
+                        self.assertEqual(cell["metadata"]["microsoft"], {
+                            "language": "sql", "language_group": "sqldatawarehouse"
+                        })
+                    else:
+                        ast.parse("".join(cell["source"]), filename=f"{name}:cell-{index}")
         with tempfile.TemporaryDirectory(prefix="s04-notebooks-") as directory:
             generated = build(Path(directory))
             self.assertEqual(len(generated), len(names))
@@ -119,6 +136,8 @@ class NotebookExampleChecks(unittest.TestCase):
 
     def test_remaining_lesson_notebooks_preserve_handout_content(self):
         for stem, _, source in HANDOUT_NOTEBOOKS:
+            if stem == "04_warehouse_gold":
+                continue
             starter = json.loads((NOTEBOOKS / f"{stem}_starter.ipynb").read_text())
             solution = json.loads((NOTEBOOKS / f"{stem}_solution.ipynb").read_text())
             source_text = (ROOT / source).read_text()
@@ -149,6 +168,266 @@ class NotebookExampleChecks(unittest.TestCase):
                 [cell["source"] for cell in solution["cells"][1:]],
                 stem,
             )
+
+    def test_warehouse_gold_tsql_cells_require_separate_approval(self):
+        source = (ROOT / "04_warehouse_gold.md").read_text()
+        sql_blocks = [
+            sql.strip() for sql in re.findall(r"```sql\n(.*?)```", source, re.DOTALL)
+            if sql.startswith((
+                "IF SCHEMA_ID", "DECLARE @BatchId",
+                "-- notebook: read", "-- notebook: write",
+            ))
+        ]
+        self.assertEqual(len(sql_blocks), 13)
+        notebooks = []
+        for variant in ("starter", "solution"):
+            notebook = json.loads(
+                (NOTEBOOKS / f"04_warehouse_gold_{variant}_t-sql.ipynb").read_text()
+            )
+            notebooks.append(notebook)
+            code = [
+                "".join(cell["source"])
+                for cell in notebook["cells"] if cell["cell_type"] == "code"
+            ]
+            self.assertEqual(len(code), len(sql_blocks) + 1)
+            self.assertEqual(code[0], "SELECT DB_NAME() AS current_warehouse;")
+            for actual, expected in zip(code[1:], sql_blocks):
+                self.assertTrue(actual.endswith(expected))
+                if expected.startswith("-- notebook: read"):
+                    self.assertEqual(actual, expected)
+                    self.assertNotRegex(actual, r"(?i)\b(INSERT|UPDATE|DELETE|CREATE)\b")
+                else:
+                    self.assertIn("DECLARE @Proceed bit = 0;", actual)
+                    self.assertIn("IF @Proceed <> 1", actual)
+                    self.assertIn("THROW 51000", actual)
+            for table, source_table, batch, total_column, total in (
+                ("s04_accepted_order_line", "s04_order_lines_transfer",
+                 "s04-orders-001", "line_amount", "296.00"),
+                ("s04_device_daily", "s04_device_daily_transfer",
+                 "s04-devices-001", "reading_count", "4"),
+            ):
+                insert = next(
+                    item for item in code
+                    if f"INSERT INTO stg.{table}" in item
+                )
+                self.assertLess(
+                    insert.index(f"IF EXISTS (SELECT 1 FROM stg.{table})"),
+                    insert.index(f"INSERT INTO stg.{table}"),
+                )
+                self.assertIn(f"[YOUR_LAKEHOUSE].[dbo].[{source_table}]", insert)
+                self.assertIn(f"WHERE batch_id = '{batch}'", insert)
+                self.assertIn(f"SUM({total_column})", insert)
+                self.assertIn(f"<> {total}", insert)
+                self.assertIn("HAVING COUNT(*) > 1", insert)
+                self.assertTrue(any(
+                    f"SELECT * FROM stg.{table};" in item for item in code
+                ))
+                self.assertTrue(any(
+                    "AS staging_rows" in item and f"FROM stg.{table}" in item
+                    for item in code
+                ))
+        self.assertEqual(notebooks[0]["cells"][1:], notebooks[1]["cells"][1:])
+
+    def test_wrangler_pandas_operation_preserves_fixture_evidence(self):
+        try:
+            import pandas as pd
+        except ImportError:
+            self.skipTest("pandas is not installed")
+
+        source = (ROOT / "06_data_wrangler.md").read_text()
+        operations = re.findall(r"```pandas\n(.*?)```", source, re.DOTALL)
+        self.assertEqual(len(operations), 1)
+        fixture = pd.read_csv(DATA / "device_readings.csv", dtype=str)
+        candidate = fixture.copy(deep=True)
+        scope = {"df": candidate}
+        exec(compile(operations[0], "<wrangler-pandas-operations>", "exec"), scope)
+        candidate = scope["df"]
+        self.assertEqual(len(candidate), 9)
+        self.assertEqual(
+            len(candidate[(candidate["device_id"] == "D01")
+                          & (candidate["event_id"] == "E002")]),
+            2,
+        )
+        self.assertIn("sensor error", candidate["temperature_text"].values)
+        self.assertEqual(int(candidate.loc[0, "signal_strength_dbm"]), -65)
+        self.assertEqual(fixture.loc[0, "device_id"], " d01 ")
+        self.assertTrue({"firmware_version", "signal_strength_dbm"} <= set(candidate.columns))
+        self.assertFalse({"ui_theme", "debug_message", "export_row_number"} & set(candidate.columns))
+
+        invalid = fixture.copy(deep=True)
+        invalid.loc[0, "signal_strength_dbm"] = "not an integer"
+        with self.assertRaises(ValueError):
+            exec(compile(operations[0], "<wrangler-pandas-operations>", "exec"), {"df": invalid})
+
+        for variant in ("starter", "solution"):
+            notebook = json.loads((NOTEBOOKS / f"06_data_wrangler_{variant}.ipynb").read_text())
+            markdown = "\n".join(
+                "".join(cell["source"])
+                for cell in notebook["cells"] if cell["cell_type"] == "markdown"
+            )
+            self.assertIn(operations[0].strip(), markdown)
+
+    def test_warehouse_staging_gate_preflight_write_and_readback(self):
+        notebook = json.loads((NOTEBOOKS / "notebook_warehouse_staging.ipynb").read_text())
+        codes = [
+            "".join(cell["source"])
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        ]
+        self.assertEqual(len(codes), 4)
+        with self.assertRaisesRegex(RuntimeError, "Safety stop"):
+            exec(codes[0], {})
+
+        class Expression:
+            def __or__(self, other):
+                return self
+
+            def __ne__(self, other):
+                return self
+
+            def isNull(self):
+                return self
+
+        class Functions:
+            @staticmethod
+            def col(name):
+                return Expression()
+
+            @staticmethod
+            def sum(name):
+                return name
+
+        class Frame:
+            def __init__(self, spark, name, rows):
+                self.spark, self.name, self.rows = spark, name, rows
+
+            def select(self, *columns):
+                return self
+
+            def count(self):
+                return len(self.rows)
+
+            def limit(self, number):
+                return Frame(self.spark, self.name, self.rows[:number])
+
+            def filter(self, condition):
+                return Frame(self.spark, self.name, [])
+
+            def groupBy(self, *columns):
+                class Grouped:
+                    def count(inner):
+                        return Frame(self.spark, self.name, [])
+
+                return Grouped()
+
+            def agg(self, column):
+                self.aggregate = Decimal("296.00") if column == "line_amount" else 4
+                return self
+
+            def first(self):
+                return [self.aggregate]
+
+            def exceptAll(self, other):
+                remaining = list(other.rows)
+                difference = []
+                for row in self.rows:
+                    if row in remaining:
+                        remaining.remove(row)
+                    else:
+                        difference.append(row)
+                return Frame(self.spark, self.name, difference)
+
+            @property
+            def write(self):
+                return self
+
+            def mode(self, mode):
+                if mode != "append":
+                    raise AssertionError("Only append is permitted")
+                return self
+
+            def synapsesql(self, target):
+                self.spark.writes.append(target)
+                if target == self.spark.fail_target:
+                    self.spark.stages[target].extend(self.rows[:1])
+                    raise RuntimeError("Simulated interrupted write")
+                self.spark.stages[target].extend(self.rows)
+
+            def show(self, **kwargs):
+                pass
+
+        class Reader:
+            def __init__(self, spark):
+                self.spark = spark
+
+            def synapsesql(self, target):
+                rows = self.spark.stages[target]
+                if target == self.spark.corrupt_read and target in self.spark.writes:
+                    rows = rows[:-1]
+                return Frame(self.spark, target, rows)
+
+        class FakeSpark:
+            def __init__(self):
+                self.sources = {
+                    "s04_order_lines_transfer": ["order1", "order2", "order3"],
+                    "s04_device_daily_transfer": ["device1", "device2"],
+                }
+                self.stages = {
+                    "TrainingWarehouse.stg.s04_accepted_order_line": [],
+                    "TrainingWarehouse.stg.s04_device_daily": [],
+                }
+                self.read = Reader(self)
+                self.writes = []
+                self.fail_target = None
+                self.corrupt_read = None
+
+            def table(self, name):
+                return Frame(self, name, self.sources[name])
+
+        def run(spark, orders=True, devices=False):
+            scope = {
+                "WAREHOUSE_NAME": "TrainingWarehouse",
+                "LOAD_ORDERS": orders,
+                "LOAD_DEVICES": devices,
+                "ALLOW_STAGING_WRITE": True,
+                "spark": spark,
+                "F": Functions,
+                "Decimal": Decimal,
+            }
+            setup = ast.parse(codes[1])
+            setup.body = [
+                node for node in setup.body
+                if not isinstance(node, (ast.Import, ast.ImportFrom))
+            ]
+            with redirect_stdout(io.StringIO()):
+                exec(compile(setup, "<contracts>", "exec"), scope)
+                exec(codes[2], scope)
+                exec(codes[3], scope)
+
+        spark = FakeSpark()
+        run(spark, orders=True, devices=True)
+        self.assertEqual(len(spark.writes), 2)
+        self.assertEqual([len(rows) for rows in spark.stages.values()], [3, 2])
+        with self.assertRaisesRegex(RuntimeError, "not empty"):
+            run(spark)
+        self.assertEqual(len(spark.writes), 2)
+
+        spark = FakeSpark()
+        spark.sources["s04_device_daily_transfer"] = []
+        with self.assertRaisesRegex(ValueError, "unexpected row count"):
+            run(spark, orders=True, devices=True)
+        self.assertEqual(spark.writes, [])
+
+        spark = FakeSpark()
+        spark.fail_target = "TrainingWarehouse.stg.s04_device_daily"
+        with self.assertRaisesRegex(RuntimeError, "Simulated interrupted write"):
+            run(spark, orders=True, devices=True)
+        self.assertEqual([len(rows) for rows in spark.stages.values()], [3, 1])
+
+        spark = FakeSpark()
+        spark.corrupt_read = "TrainingWarehouse.stg.s04_accepted_order_line"
+        with self.assertRaisesRegex(RuntimeError, "Read-back mismatch"):
+            run(spark)
+        self.assertEqual(len(spark.writes), 1)
 
     def test_beginner_write_controls_and_python_exercise(self):
         warmup = json.loads((NOTEBOOKS / "00_notebook_101_solution.ipynb").read_text())

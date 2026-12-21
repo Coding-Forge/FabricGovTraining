@@ -1,7 +1,7 @@
 """Build portable, output-free Session 04 starter/solution .ipynb files.
 
 Run: python lessons/session_04/artifacts/build_notebooks.py
-Only explicit Python fences become executable cells. Warehouse SQL stays prose.
+Python fences become code; lesson 04 also has explicitly selected T-SQL cells.
 """
 
 import argparse
@@ -394,9 +394,120 @@ keep the matching handout and notebook import guide open separately.
     }
 
 
+def warehouse_notebook(solution):
+    source = "04_warehouse_gold.md"
+    text = (ROOT / source).read_text(encoding="utf-8")
+    intro = cell("markdown", f"""
+# Warehouse Gold - {"completed solution" if solution else "participant starter"}
+
+This is a **T-SQL notebook**, not a PySpark notebook. In the assigned training
+workspace, select **+ New item -> Warehouse**, enter an approved name, and
+select **Create**. If the facilitator already provided an isolated training
+Warehouse, use it instead. Do not use a production or shared target.
+
+Select **+ Data sources -> Warehouses**, add the assigned Warehouse, and set it
+as **primary** in the notebook explorer. Run the read-only cell below and
+confirm the returned name before proceeding. No Warehouse ID is embedded.
+Executable DDL, staging insert, and publication cells have individual approval
+stops; run them deliberately, not with Run all.
+
+Source: `{source}` in the supplied training package. This notebook reads the
+Lakehouse SQL analytics endpoint and stages the results using T-SQL.
+""")
+    intro_check = cell("markdown", """
+## Verify the connected Warehouse
+
+Run this read-only T-SQL cell after setting the assigned Warehouse as primary.
+Compare the returned database name with the facilitator's assignment before
+running any DDL. It does not create tables or move data.
+""")
+    cells = [intro, intro_check, cell("code", "SELECT DB_NAME() AS current_warehouse;")]
+
+    def append_markdown(content):
+        for section in re.split(r"(?m)(?=^#{1,6} )", content):
+            if section.strip():
+                cells.append(markdown_cell(section))
+
+    position = 0
+    for block in re.finditer(r"```sql\n(.*?)```", text, re.DOTALL):
+        sql = block.group(1).strip()
+        if not sql.startswith((
+            "IF SCHEMA_ID", "DECLARE @BatchId", "-- notebook: read", "-- notebook: write"
+        )):
+            continue
+        before = text[position:block.start()]
+        append_markdown(before)
+        if sql.startswith("-- notebook: read"):
+            cells.append(cell("code", sql))
+        else:
+            purpose = (
+                "Create the empty staging and Gold tables once in a fresh Warehouse."
+                if sql.startswith("IF SCHEMA_ID") else
+                "Insert the selected Lakehouse batch into empty Warehouse staging."
+                if sql.startswith("-- notebook: write") else
+                "Publish only after the selected Lakehouse-to-staging transfer succeeded."
+            )
+            cells.append(cell("markdown", f"""
+### Approval stop
+
+{purpose} This cell is intentionally disabled. Confirm the primary Warehouse,
+target and operation with the facilitator, then change `@Proceed` to `1` in
+this cell. Do not use Run all or skip the source/staging/read-back steps.
+"""))
+            cells.append(cell("code", f"""
+DECLARE @Proceed bit = 0;
+IF @Proceed <> 1
+    THROW 51000, 'Safety stop: confirm the primary Warehouse and operation, then set @Proceed to 1 in this cell.', 1;
+
+{sql}
+"""))
+        position = block.end()
+    append_markdown(text[position:])
+    for index, item in enumerate(cells, 1):
+        item["id"] = f"s04-cell-{index:03d}"
+        if item["cell_type"] == "code":
+            item["metadata"]["microsoft"] = {
+                "language": "sql", "language_group": "sqldatawarehouse"
+            }
+    return {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {
+                "display_name": "sqldatawarehouse",
+                "language": None,
+                "name": "sqldatawarehouse",
+            },
+            "language_info": {"name": "sql"},
+            "microsoft": {"language": "sql", "language_group": "sqldatawarehouse"},
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+
 def build(output):
     output.mkdir(parents=True, exist_ok=True)
     names = []
+    content = notebook(
+        lesson_cells(ROOT / "notebook_warehouse_staging.md", True),
+        "Transfer Lakehouse results to Warehouse staging",
+        "notebook_warehouse_staging.md",
+        True,
+    )
+    content["cells"][0]["source"] = cell("markdown", """
+# Transfer Lakehouse results to Warehouse staging
+
+Select PySpark and attach the assigned default Lakehouse. This shared
+intermediate notebook copies selected micro-fixture results to existing
+Warehouse staging tables; it neither creates those tables nor publishes Gold.
+Follow the safety stop and instructions below.
+
+Source: `notebook_warehouse_staging.md` in the supplied training package.
+""")["source"]
+    path = output / "notebook_warehouse_staging.ipynb"
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(content, indent=2) + "\n")
+    names.append(path)
     for solution in (False, True):
         suffix = "solution" if solution else "starter"
         for stem, title, source in (
@@ -428,10 +539,16 @@ def build(output):
             stream.write(json.dumps(content, indent=2) + "\n")
         names.append(path)
         for stem, title, source in HANDOUT_NOTEBOOKS:
-            content = notebook(
-                lesson_cells(ROOT / source, solution), title, source, solution
+            content = (
+                warehouse_notebook(solution)
+                if stem == "04_warehouse_gold"
+                else notebook(lesson_cells(ROOT / source, solution), title, source, solution)
             )
-            path = output / f"{stem}_{suffix}.ipynb"
+            filename = (
+                f"{stem}_{suffix}_t-sql.ipynb"
+                if stem == "04_warehouse_gold" else f"{stem}_{suffix}.ipynb"
+            )
+            path = output / filename
             with path.open("w", encoding="utf-8", newline="\n") as stream:
                 stream.write(json.dumps(content, indent=2) + "\n")
             names.append(path)

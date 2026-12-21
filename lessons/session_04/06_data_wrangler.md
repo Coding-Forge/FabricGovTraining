@@ -39,6 +39,12 @@ Use a custom sample covering all nine fixture rows. Record the sample size/metho
 
 A Spark input does not require manually collecting the entire source with `toPandas()`. Let the verified UI manage its preview sample; the exported function must be applied to the intended full Spark DataFrame.
 
+This lesson has two separate exercises: the Spark walkthrough below uses
+Data Wrangler's built-in operations, and the later pandas exercise provides
+code to copy into an editable Data Wrangler preview. Microsoft documents
+custom-code operations for pandas DataFrames; do not assume custom Spark code
+can be entered in the UI.
+
 ## Walk through the profile
 
 Select columns and inspect the Summary panel and column headers:
@@ -111,6 +117,101 @@ wrangler_candidate.select(
 Expect nine candidate rows, with D01/E002 still occurring twice and `sensor error` still visible. These transformations improve representation; they have not performed complete validation or produced accepted Silver.
 
 For a real export, apply the generated function using its actual name and verify these same invariants. Test how its casts handle invalid/null inputs. Do not assume the displayed sample validates those branches.
+
+## Try custom operation code with pandas
+
+This second exercise is separate from the Spark walkthrough. It uses the same
+**nine-row micro fixture**, not the large main-lab dataset. The next notebook
+cell checks the size before collecting at most nine rows to pandas. Never
+generalize this collection to an unbounded or large Spark DataFrame.
+
+```python
+if wrangler_input.count() != 9:
+    raise ValueError("The pandas exercise requires exactly nine fixture rows.")
+
+wrangler_pandas = (
+    wrangler_input.select(
+        "device_id", "event_id", "temperature_c", "firmware_version",
+        "signal_strength_dbm", "ui_theme", "debug_message", "export_row_number",
+    )
+    .limit(9)
+    .toPandas()
+)
+display(wrangler_pandas)
+```
+
+**Copy the complete operation block below before opening Data Wrangler** (or
+keep the handout open in another tab). Wait for the notebook to become idle,
+then select the **pandas** `wrangler_pandas` DataFrame in the Data Wrangler
+dropdown. Do not select the similarly named Spark `wrangler_input`.
+
+In the pandas Data Wrangler interface, select a cleaning operation to open its
+code preview. If your tenant provides an editable preview/custom-code
+operation, replace the preview code with the block below, preview the result,
+and select **Apply** only after inspecting it. The example uses `df`, the
+DataFrame name shown in Microsoft's code-preview example; if your interface
+uses a different name, use that name consistently. UI labels and availability
+vary. If the preview cannot be edited, stop and mark the custom-code exercise
+blocked; use the built-in Spark walkthrough instead.
+
+The code normalizes both identifiers, renames the raw temperature, casts the
+fixture's signal values, and drops three working columns from the candidate.
+
+```pandas
+df["device_id"] = df["device_id"].str.strip().str.upper()
+df["event_id"] = df["event_id"].str.strip().str.upper()
+
+df = df.rename(columns={"temperature_c": "temperature_text"})
+df["signal_strength_dbm"] = df["signal_strength_dbm"].astype("int64")
+
+df = df.drop(columns=["ui_theme", "debug_message", "export_row_number"])
+```
+
+The preview should retain **nine rows**, preserve both D01/E002 events and
+`sensor error`, and show integer signal strength. The cast is safe for these
+nine known fixture values; inspect and validate real inputs before casting.
+This operation does not apply the acceptance or quarantine rules.
+
+Export the pandas steps to the notebook as a function. Run the exported cell,
+then create a **new notebook cell** using the actual function name shown by
+Data Wrangler, replacing `YOUR_EXPORTED_FUNCTION` in this template:
+
+```text
+wrangler_pandas_candidate = YOUR_EXPORTED_FUNCTION(wrangler_pandas.copy(deep=True))
+```
+
+Run the next notebook cell to check the exported result against the complete
+nine-row input. It deliberately stops until the preceding assignment has been
+run; it never replaces Bronze or writes a table.
+
+```python
+if "wrangler_pandas_candidate" not in globals():
+    raise RuntimeError("Run the exported pandas function and assign its result first.")
+
+if len(wrangler_pandas_candidate) != 9:
+    raise ValueError("The pandas recipe must preserve all nine fixture rows.")
+
+duplicate_events = wrangler_pandas_candidate[
+    (wrangler_pandas_candidate["device_id"] == "D01")
+    & (wrangler_pandas_candidate["event_id"] == "E002")
+]
+if len(duplicate_events) != 2:
+    raise ValueError("Both D01/E002 events must remain for quarantine.")
+if "sensor error" not in wrangler_pandas_candidate["temperature_text"].values:
+    raise ValueError("The raw invalid temperature must remain visible.")
+if not {"firmware_version", "signal_strength_dbm"}.issubset(wrangler_pandas_candidate.columns):
+    raise ValueError("Keep the diagnostic context columns.")
+if {"ui_theme", "debug_message", "export_row_number"} & set(wrangler_pandas_candidate.columns):
+    raise ValueError("The candidate still contains columns excluded by this recipe.")
+
+display(wrangler_pandas_candidate)
+```
+
+Review the exported pandas function before applying it anywhere else. A pandas
+export is not a PySpark function, and this fixture-specific check is not a
+production validation framework. Restart or clear `wrangler_pandas_candidate`
+before checking a different export so an earlier result is not mistaken for
+the current one.
 
 ## Return to the accepted Silver workflow
 

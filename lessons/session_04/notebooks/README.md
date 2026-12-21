@@ -13,7 +13,7 @@ checks belong to that preparation, not the first minutes of class.
 | 2. Tool choice | [Use-cases starter](01_notebook_use_cases_starter.ipynb) | [Completed solution](01_notebook_use_cases_solution.ipynb) | Choose notebook, Warehouse SQL, or a hybrid from the requirement |
 | 3. Nested orders | [Orders starter](02_nested_json_orders_starter.ipynb) | [Completed solution](02_nested_json_orders_solution.ipynb) | Parse nested order documents and separate accepted/quarantined lines |
 | 4. Device telemetry | [Telemetry starter](03_device_telemetry_starter.ipynb) | [Completed solution](03_device_telemetry_solution.ipynb) | Clean device events and build daily summaries |
-| 5. Warehouse Gold | [Gold starter](04_warehouse_gold_starter.ipynb) | [Completed solution](04_warehouse_gold_solution.ipynb) | Transfer, validate, and publish notebook-prepared data |
+| 5. Warehouse Gold | [Gold starter](04_warehouse_gold_starter_t-sql.ipynb) | [Completed solution](04_warehouse_gold_solution_t-sql.ipynb) | Transfer, validate, and publish notebook-prepared data |
 | 6. Exploration | [Exploration starter](05_exploration_and_visualization_starter.ipynb) | [Completed solution](05_exploration_and_visualization_solution.ipynb) | Profile source data and interpret visual evidence |
 | 7. Data Wrangler | [Wrangler starter](06_data_wrangler_starter.ipynb) | [Completed solution](06_data_wrangler_solution.ipynb) | Inspect generated transformations and validate full-batch results |
 | 8. Silver design | [Column-design starter](07_silver_column_design_starter.ipynb) | [Completed solution](07_silver_column_design_solution.ipynb) | Choose explicit Silver and Gold contracts |
@@ -27,10 +27,19 @@ The package contains **28 notebooks: 13 lesson starter/solution pairs, plus a
 separate repair pair**: [troubleshooting starter](notebook_troubleshooting_starter.ipynb)
 and [solution](notebook_troubleshooting_solution.ipynb). The repair pair supports
 Notebook 101 and is intentionally unnumbered so it cannot be confused with
-lesson 01.
+lesson 01. There is also one shared
+[Warehouse staging notebook](notebook_warehouse_staging.ipynb), for **29
+notebooks total**.
 
-Notebooks are generated from their matching Markdown handouts: Python fences
-become code cells, while explanations, SQL, shell examples, prompts, and
+For the micro-fixture Warehouse lesson, lesson 04's T-SQL notebook reads the
+Lakehouse SQL analytics endpoint and stages the orders/device results before
+Gold publication. The shared PySpark staging notebook is an **alternative**
+connector demonstration, not a prerequisite. Use only one transfer route for
+each batch. Neither route is the realistic main-lab transfer.
+
+Notebooks are generated from their matching Markdown handouts. Most Python
+fences become code cells; the lesson 04 pair instead uses executable T-SQL
+cells against a primary Warehouse. Other SQL, shell examples, prompts, and
 discussion questions remain Markdown. In warm-up/main/challenge starters,
 `NotImplementedError` marks a practice cell to complete. Replace that cell with
 your answer; the adjacent Markdown describes the task. Solutions fill those
@@ -48,9 +57,12 @@ intentional failures.
 2. Use the workspace's notebook import action to import the desired `.ipynb`.
    Import starter and solution as **different notebook items** if both are
    needed; do not overwrite a participant's work.
-3. Confirm **PySpark** is selected and attach the assigned default training
-   Lakehouse. The files intentionally contain no customer resource/environment
-   IDs. Do not assume import selects the correct Lakehouse or runtime.
+3. For PySpark notebooks, confirm **PySpark** and attach the assigned default
+   training Lakehouse. For lesson 04, create or use the assigned training
+   Warehouse, add it as a notebook data source, and set it as primary. Locate
+   the Lakehouse SQL analytics endpoint and use the actual Lakehouse and schema
+   names in the source queries. The files contain no customer resource IDs;
+   verify attachments, access, endpoint synchronization, and language.
 4. Confirm the prerequisites' scenario files, manifest, and answer keys are
    already in that Lakehouse. Notebook 101 creates its own four in-memory rows;
    the repair/main notebooks read the pre-staged scenario sources. The challenge
@@ -75,13 +87,19 @@ they might not navigate correctly inside an imported notebook.
 - **Repair:** No writes or deletes. Work through the error cells individually,
   explain each fix, then restart your own session and run the repaired version
   from the top. An unexpected setup/access failure is not an exercise bug.
+- **Optional Spark staging:** The shared notebook stops by default. After approval,
+  it appends selected micro-fixture results to empty existing staging tables
+  and reads them back. It does not create tables, clear data, or publish Gold.
+  Fabric Runtime 2.0 and supported interactive connector access are required.
 - **Main lab:** `RUN_TRAINING_LAB=False` stops execution before source work or
   writes in **both** variants. Review the later `s04_lab_` snapshot replacements,
   verify the default Lakehouse with the facilitator, and only then enable it.
   Complete practice checkpoints before declaring the notebook successful.
-- **Warehouse SQL:** SQL fences in the main handout remain Markdown in the
-  generated notebook. Run publication in the prepared Warehouse as instructed,
-  not as Spark SQL. A successful notebook does not prove copy/Gold publication.
+- **Warehouse SQL:** The lesson 04 T-SQL notebook uses the Warehouse as primary
+  and reads the Lakehouse SQL endpoint. Inspect source and empty staging first;
+  its staging inserts, DDL, and publication have per-cell approval stops.
+  Verify staging before publication and Gold afterward. Use one writer and do
+  not blindly retry a failed or timed-out insert.
 - **Challenge:** Read-only, with two intentional starter practice stops.
   Complete the main notebook first; no Warehouse publication is required.
   The separate solution includes the presenter answer key, not learner evidence.
@@ -114,6 +132,9 @@ customer location. Offline validation does not establish any step below.
 6. Separately execute the prepared Warehouse staging copies and reviewed
    Warehouse SQL. Verify Gold counts/business results, rerun behavior, and
    consumer access. A green notebook alone does not complete this step.
+   For the micro-fixture route, rehearse lesson 04's T-SQL handoff and
+   publication on the intended isolated Warehouse. Rehearse the separate
+   connector staging notebook only if it is included as an alternative.
 7. Attempt the [independent challenge](../10_independent_challenge.md), then
    verify the solution's two daily summaries, zero-rejection day, and explanation
    after a fresh session. This tests reasoning, not just replaying guided cells.
@@ -133,15 +154,15 @@ presenter success with participant access. No cleanup/reset is automatic.
 Each numbered handout from `00` through `12` is the source for its matching
 starter/solution pair. `<!-- practice: ... -->` markers identify the Notebook
 101 and main-lab answer cells replaced with starter prompts. The three repair
-exercises and independent challenge setup/answer key are defined in the
-notebook builder.
+exercises, independent challenge setup/answer key, and lesson 04's selected
+T-SQL cells and safety stops are defined in the notebook builder.
 
 ```bash
 python lessons/session_04/artifacts/build_notebooks.py
 python lessons/session_04/artifacts/validate_examples.py
 ```
 
-Edit sources and rebuild all 28 notebooks, rather than editing only a
+Edit sources and rebuild all 29 notebooks, rather than editing only a
 generated solution. Offline checks cover notebook structure, code syntax,
 source/solution parity, intentional starter differences, write controls, and
 local documentation links. They do not prove Fabric import, Spark execution,
