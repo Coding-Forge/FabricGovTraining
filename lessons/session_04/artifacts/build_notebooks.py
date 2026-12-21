@@ -41,6 +41,18 @@ PRACTICES = {
         "and calculate accepted_lines and accepted_line_amount."
     ),
 }
+HANDOUT_NOTEBOOKS = (
+    ("01_notebook_use_cases", "When a notebook earns its place", "01_notebook_use_cases.md"),
+    ("02_nested_json_orders", "Land and clean nested order JSON", "02_nested_json_orders.md"),
+    ("03_device_telemetry", "Clean device events and publish summaries", "03_device_telemetry.md"),
+    ("04_warehouse_gold", "Publish notebook data in Warehouse Gold", "04_warehouse_gold.md"),
+    ("05_exploration_and_visualization", "Explore and visualize notebook data", "05_exploration_and_visualization.md"),
+    ("06_data_wrangler", "Review Data Wrangler transformations", "06_data_wrangler.md"),
+    ("07_silver_column_design", "Design Silver and Gold contracts", "07_silver_column_design.md"),
+    ("08_pyspark_function_reference", "PySpark field guide", "08_pyspark_function_reference.md"),
+    ("11_git_and_fabric_notebooks", "Version Fabric notebooks with Git", "11_git_and_fabric_notebooks.md"),
+    ("12_vscode_connected_authoring", "Author in VS Code and execute on Fabric", "12_vscode_connected_authoring.md"),
+)
 
 
 def cell(kind, source, tags=()):
@@ -67,14 +79,19 @@ def markdown_cell(source):
 def lesson_cells(path, solution):
     text = path.read_text(encoding="utf-8")
     cells = []
+
+    def append_markdown(content):
+        for section in re.split(r"(?m)(?=^#{1,6} )", content):
+            if section.strip():
+                cells.append(markdown_cell(section))
+
     position = 0
     for block in re.finditer(r"```python\n(.*?)```", text, re.DOTALL):
         before = text[position:block.start()]
         marker = re.search(r"<!-- practice: ([a-z-]+) -->\s*$", before)
         if marker:
             before = before[:marker.start()]
-        if before.strip():
-            cells.append(markdown_cell(before))
+        append_markdown(before)
         tags = []
         code = block.group(1).strip()
         if marker:
@@ -88,8 +105,7 @@ def lesson_cells(path, solution):
                 )
         cells.append(cell("code", code, tags))
         position = block.end()
-    if text[position:].strip():
-        cells.append(markdown_cell(text[position:]))
+    append_markdown(text[position:])
     return cells
 
 
@@ -328,6 +344,25 @@ Gold or model freshness. Restart your own session and rerun your completed work.
 
 
 def notebook(cells, title, source, solution):
+    tags = {
+        tag for item in cells for tag in item["metadata"].get("tags", [])
+    }
+    if "practice" in tags or "challenge" in tags:
+        guidance = (
+            "Worked answers are supplied; explain them rather than treating a green run as learner completion."
+            if solution else
+            "Labeled practice stops are intentional. Follow the adjacent Markdown and complete each task before continuing."
+        )
+    elif "repair" in tags:
+        guidance = (
+            "The three labeled errors have been repaired; explain why each correction is valid."
+            if solution else
+            "The three labeled errors are intentional. Repair them one at a time; do not begin with Run all."
+        )
+    else:
+        guidance = (
+            "Use the Markdown prompts to discuss each section and explain the demonstrated code."
+        )
     introduction = cell("markdown", f"""
 # {title} - {"completed solution" if solution else "participant starter"}
 
@@ -335,7 +370,7 @@ Select **PySpark**, attach the facilitator-assigned default Lakehouse, and
 confirm pre-delivery readiness before running. No Lakehouse/workspace IDs,
 credentials, outputs, or preselected environment are embedded.
 
-{"Worked answers are supplied; explain them rather than treating a green run as learner completion." if solution else "Practice stops/errors are intentional; follow the handout and complete them before continuing."}
+{guidance}
 
 Source: `{source}` in the supplied training package. Relative documentation links
 work in the repository/package context and may not resolve after Fabric import;
@@ -366,7 +401,7 @@ def build(output):
         suffix = "solution" if solution else "starter"
         for stem, title, source in (
             ("00_notebook_101", "Notebook 101", "00_notebook_101.md"),
-            ("02_main_lab", "Realistic notebook main lab", "09_realistic_data_lab.md"),
+            ("09_realistic_data_lab", "Realistic notebook main lab", "09_realistic_data_lab.md"),
         ):
             content = notebook(
                 lesson_cells(ROOT / source, solution), title, source, solution
@@ -380,7 +415,7 @@ def build(output):
             "10_independent_challenge.md and artifacts/build_notebooks.py (challenge_cells)",
             solution,
         )
-        path = output / f"03_independent_challenge_{suffix}.ipynb"
+        path = output / f"10_independent_challenge_{suffix}.ipynb"
         with path.open("w", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps(content, indent=2) + "\n")
         names.append(path)
@@ -388,10 +423,18 @@ def build(output):
             troubleshooting_cells(solution), "Fix the notebook",
             "artifacts/build_notebooks.py (troubleshooting_cells)", solution,
         )
-        path = output / f"01_troubleshooting_{suffix}.ipynb"
+        path = output / f"notebook_troubleshooting_{suffix}.ipynb"
         with path.open("w", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps(content, indent=2) + "\n")
         names.append(path)
+        for stem, title, source in HANDOUT_NOTEBOOKS:
+            content = notebook(
+                lesson_cells(ROOT / source, solution), title, source, solution
+            )
+            path = output / f"{stem}_{suffix}.ipynb"
+            with path.open("w", encoding="utf-8", newline="\n") as stream:
+                stream.write(json.dumps(content, indent=2) + "\n")
+            names.append(path)
     return names
 
 

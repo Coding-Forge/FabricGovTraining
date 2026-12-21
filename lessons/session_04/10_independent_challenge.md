@@ -8,10 +8,10 @@ Complete [Notebook 101](00_notebook_101.md) and the successful
 default Lakehouse and batch `s04-lab-devices-001`. Warehouse publication is not
 required for this Lakehouse analysis and must not be inferred from its success.
 
-Import [the challenge starter](notebooks/03_independent_challenge_starter.ipynb).
+Import [the challenge starter](notebooks/10_independent_challenge_starter.ipynb).
 It supplies context/table reads, two code-task placeholders, and a Markdown
 answer area. Replace the labeled `NotImplementedError` stops with your analysis.
-Do not open [the presenter solution](notebooks/03_independent_challenge_solution.ipynb)
+Do not open [the presenter solution](notebooks/10_independent_challenge_solution.ipynb)
 until the learner has submitted an attempt or requested recovery.
 
 ## The business question

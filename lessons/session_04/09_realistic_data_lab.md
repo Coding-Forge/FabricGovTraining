@@ -10,9 +10,9 @@ reconfirm on the preceding business day. This lab starts with prepared data,
 permissions, connections, and Warehouse objects.
 
 **For first-time users:** Start with [Notebook 101](00_notebook_101.md) and its
-repair exercise, then import [the main-lab starter](notebooks/02_main_lab_starter.ipynb).
+repair exercise, then import [the main-lab starter](notebooks/09_realistic_data_lab_starter.ipynb).
 It includes the complete pipeline plus three short practice checkpoints, not a
-blank notebook to assemble. The [solution](notebooks/02_main_lab_solution.ipynb)
+blank notebook to assemble. The [solution](notebooks/09_realistic_data_lab_solution.ipynb)
 fills those practice cells. See [import/run instructions](notebooks/README.md).
 
 ## Choose the right tier

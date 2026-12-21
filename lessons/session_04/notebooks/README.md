@@ -10,17 +10,36 @@ checks belong to that preparation, not the first minutes of class.
 | Sequence | Participant | Presenter/recovery | Purpose |
 | --- | --- | --- | --- |
 | 1. Warm-up | [Notebook 101 starter](00_notebook_101_starter.ipynb) | [Completed solution](00_notebook_101_solution.ipynb) | State, Python basics, Spark, Spark SQL, safe persistence; three short practice cells |
-| 2. Repair | [Troubleshooting starter](01_troubleshooting_starter.ipynb) | [Completed solution](01_troubleshooting_solution.ipynb) | Three deliberate, read-only mistakes: missing variable, column typo, path typo |
-| 3. Main lab | [Realistic lab starter](02_main_lab_starter.ipynb) | [Completed solution](02_main_lab_solution.ipynb) | Complete scenario pipeline with three short practice checkpoints |
-| 4. Independent challenge | [Challenge starter](03_independent_challenge_starter.ipynb) | [Completed solution](03_independent_challenge_solution.ipynb) | Read-only analysis of a different device/two dates; two code tasks and an interpretation |
+| 2. Tool choice | [Use-cases starter](01_notebook_use_cases_starter.ipynb) | [Completed solution](01_notebook_use_cases_solution.ipynb) | Choose notebook, Warehouse SQL, or a hybrid from the requirement |
+| 3. Nested orders | [Orders starter](02_nested_json_orders_starter.ipynb) | [Completed solution](02_nested_json_orders_solution.ipynb) | Parse nested order documents and separate accepted/quarantined lines |
+| 4. Device telemetry | [Telemetry starter](03_device_telemetry_starter.ipynb) | [Completed solution](03_device_telemetry_solution.ipynb) | Clean device events and build daily summaries |
+| 5. Warehouse Gold | [Gold starter](04_warehouse_gold_starter.ipynb) | [Completed solution](04_warehouse_gold_solution.ipynb) | Transfer, validate, and publish notebook-prepared data |
+| 6. Exploration | [Exploration starter](05_exploration_and_visualization_starter.ipynb) | [Completed solution](05_exploration_and_visualization_solution.ipynb) | Profile source data and interpret visual evidence |
+| 7. Data Wrangler | [Wrangler starter](06_data_wrangler_starter.ipynb) | [Completed solution](06_data_wrangler_solution.ipynb) | Inspect generated transformations and validate full-batch results |
+| 8. Silver design | [Column-design starter](07_silver_column_design_starter.ipynb) | [Completed solution](07_silver_column_design_solution.ipynb) | Choose explicit Silver and Gold contracts |
+| 9. PySpark reference | [Function-guide starter](08_pyspark_function_reference_starter.ipynb) | [Completed solution](08_pyspark_function_reference_solution.ipynb) | Look up common Spark APIs and their boundaries |
+| 10. Main lab | [Realistic lab starter](09_realistic_data_lab_starter.ipynb) | [Completed solution](09_realistic_data_lab_solution.ipynb) | Complete scenario pipeline with three short practice checkpoints |
+| 11. Independent challenge | [Challenge starter](10_independent_challenge_starter.ipynb) | [Completed solution](10_independent_challenge_solution.ipynb) | Read-only analysis of a different device/two dates; two code tasks and an interpretation |
+| 12. Git | [Git starter](11_git_and_fabric_notebooks_starter.ipynb) | [Completed solution](11_git_and_fabric_notebooks_solution.ipynb) | Review and version Fabric notebook changes |
+| 13. VS Code | [VS Code starter](12_vscode_connected_authoring_starter.ipynb) | [Completed solution](12_vscode_connected_authoring_solution.ipynb) | Author locally and verify execution on Fabric |
 
-The package contains **eight notebooks: four starter/solution pairs**.
-Starters are scaffolded, not empty notebooks. In warm-up/main/challenge starters,
+The package contains **28 notebooks: 13 lesson starter/solution pairs, plus a
+separate repair pair**: [troubleshooting starter](notebook_troubleshooting_starter.ipynb)
+and [solution](notebook_troubleshooting_solution.ipynb). The repair pair supports
+Notebook 101 and is intentionally unnumbered so it cannot be confused with
+lesson 01.
+
+Notebooks are generated from their matching Markdown handouts: Python fences
+become code cells, while explanations, SQL, shell examples, prompts, and
+discussion questions remain Markdown. In warm-up/main/challenge starters,
 `NotImplementedError` marks a practice cell to complete. Replace that cell with
 your answer; the adjacent Markdown describes the task. Solutions fill those
 cells but preserve the same safety controls and core transformations.
-The repair starter instead has three actual, labeled bugs; do not start it
-with Run all before understanding those intentional failures.
+Other lesson pairs are guided walkthroughs/reference notebooks, so their code
+and reading content are supplied in both versions. Use the Markdown prompts to
+pause, explain, and discuss before running cells. The repair starter has three
+actual, labeled bugs; do not start it with Run all before understanding those
+intentional failures.
 
 ## Import and prepare before delivery
 
@@ -36,7 +55,7 @@ with Run all before understanding those intentional failures.
    already in that Lakehouse. Notebook 101 creates its own four in-memory rows;
    the repair/main notebooks read the pre-staged scenario sources. The challenge
    reads persisted main-lab tables after that notebook succeeds.
-5. Rehearse all four **solutions** in the approved environment, then test the
+5. Rehearse the in-scope **solutions** in the approved environment, then test the
    intended starter experience and actual participant access. Raw source and
    Warehouse copy activities remain separately preconfigured prerequisites.
 
@@ -79,8 +98,9 @@ customer location. Offline validation does not establish any step below.
 1. Complete [pre-delivery setup](../prerequisites.md), prove the actual ADLS
    raw-copy path, and verify participant identity/access and source/answer keys.
    Record cloud, runtime, assigned workspace/Lakehouse/Warehouse, and snapshot.
-2. Import all eight items as separate notebooks, select PySpark, and verify the
-   default Lakehouse and runtime. Record actual import/attachment behavior.
+2. Import the in-scope starter/solution items as separate notebooks, select
+   PySpark, and verify the default Lakehouse and runtime. Record actual
+   import/attachment behavior.
 3. Run the warm-up solution with writes off, then complete the starter tasks.
    Rehearse the optional fresh-target write and restart/read-back sequence only
    with approval; keep writing off on the read-back rerun.
@@ -110,18 +130,18 @@ presenter success with participant access. No cleanup/reset is automatic.
 
 ## Maintain and verify
 
-The [Notebook 101](../00_notebook_101.md) and [main-lab](../09_realistic_data_lab.md)
-Markdown are the sources for their worked cells. `<!-- practice: ... -->`
-markers identify the three answer cells replaced with starter prompts.
-The three repair exercises and independent challenge cells are defined in the
-notebook builder; the separate challenge handout supplies its question/rubric.
+Each numbered handout from `00` through `12` is the source for its matching
+starter/solution pair. `<!-- practice: ... -->` markers identify the Notebook
+101 and main-lab answer cells replaced with starter prompts. The three repair
+exercises and independent challenge setup/answer key are defined in the
+notebook builder.
 
 ```bash
 python lessons/session_04/artifacts/build_notebooks.py
 python lessons/session_04/artifacts/validate_examples.py
 ```
 
-Edit sources and rebuild all eight notebooks, rather than editing only a
+Edit sources and rebuild all 28 notebooks, rather than editing only a
 generated solution. Offline checks cover notebook structure, code syntax,
 source/solution parity, intentional starter differences, write controls, and
 local documentation links. They do not prove Fabric import, Spark execution,

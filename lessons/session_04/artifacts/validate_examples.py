@@ -19,7 +19,7 @@ import tempfile
 import unittest
 
 from generate_datasets import generate
-from build_notebooks import build
+from build_notebooks import HANDOUT_NOTEBOOKS, build
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,9 +43,9 @@ class NotebookExampleChecks(unittest.TestCase):
         names = {
             f"{stem}_{variant}.ipynb"
             for stem in (
-                "00_notebook_101", "01_troubleshooting", "02_main_lab",
-                "03_independent_challenge",
-            )
+                "00_notebook_101", "notebook_troubleshooting", "09_realistic_data_lab",
+                "10_independent_challenge",
+            ) + tuple(stem for stem, _, _ in HANDOUT_NOTEBOOKS)
             for variant in ("starter", "solution")
         }
         self.assertEqual({path.name for path in NOTEBOOKS.glob("*.ipynb")}, names)
@@ -78,7 +78,7 @@ class NotebookExampleChecks(unittest.TestCase):
     def test_notebook_starters_only_replace_three_practice_answers(self):
         for stem, source in (
             ("00_notebook_101", "00_notebook_101.md"),
-            ("02_main_lab", "09_realistic_data_lab.md"),
+            ("09_realistic_data_lab", "09_realistic_data_lab.md"),
         ):
             starter = json.loads((NOTEBOOKS / f"{stem}_starter.ipynb").read_text())
             solution = json.loads((NOTEBOOKS / f"{stem}_solution.ipynb").read_text())
@@ -107,7 +107,7 @@ class NotebookExampleChecks(unittest.TestCase):
                 for cell in solution["cells"] if cell["cell_type"] == "code"
             ]
             self.assertEqual(actual_code, expected_code)
-        main = json.loads((NOTEBOOKS / "02_main_lab_solution.ipynb").read_text())
+        main = json.loads((NOTEBOOKS / "09_realistic_data_lab_solution.ipynb").read_text())
         main_markdown = "\n".join(
             "".join(cell["source"]) for cell in main["cells"]
             if cell["cell_type"] == "markdown"
@@ -116,6 +116,39 @@ class NotebookExampleChecks(unittest.TestCase):
             r"```sql\n(.*?)```", (ROOT / "09_realistic_data_lab.md").read_text(), re.DOTALL
         ):
             self.assertIn(sql.strip(), main_markdown)
+
+    def test_remaining_lesson_notebooks_preserve_handout_content(self):
+        for stem, _, source in HANDOUT_NOTEBOOKS:
+            starter = json.loads((NOTEBOOKS / f"{stem}_starter.ipynb").read_text())
+            solution = json.loads((NOTEBOOKS / f"{stem}_solution.ipynb").read_text())
+            source_text = (ROOT / source).read_text()
+            expected_code = [
+                block.strip()
+                for block in re.findall(r"```python\n(.*?)```", source_text, re.DOTALL)
+            ]
+            for notebook in (starter, solution):
+                actual_code = [
+                    "".join(cell["source"]).strip()
+                    for cell in notebook["cells"] if cell["cell_type"] == "code"
+                ]
+                self.assertEqual(actual_code, expected_code, stem)
+                for index, cell in enumerate(notebook["cells"]):
+                    if cell["cell_type"] == "code":
+                        self.assertGreater(index, 0, stem)
+                        self.assertEqual(
+                            notebook["cells"][index - 1]["cell_type"], "markdown", stem
+                        )
+                markdown = [
+                    "".join(cell["source"])
+                    for cell in notebook["cells"] if cell["cell_type"] == "markdown"
+                ]
+                self.assertGreater(len(markdown), 1, stem)
+                self.assertIn(source, markdown[0], stem)
+            self.assertEqual(
+                [cell["source"] for cell in starter["cells"][1:]],
+                [cell["source"] for cell in solution["cells"][1:]],
+                stem,
+            )
 
     def test_beginner_write_controls_and_python_exercise(self):
         warmup = json.loads((NOTEBOOKS / "00_notebook_101_solution.ipynb").read_text())
@@ -148,7 +181,7 @@ class NotebookExampleChecks(unittest.TestCase):
         self.assertEqual(namespace["normalize_identifier"](" c001 "), "C001")
         self.assertIsNone(namespace["normalize_identifier"](""))
         for variant in ("starter", "solution"):
-            main = json.loads((NOTEBOOKS / f"02_main_lab_{variant}.ipynb").read_text())
+            main = json.loads((NOTEBOOKS / f"09_realistic_data_lab_{variant}.ipynb").read_text())
             gate = next(cell for cell in main["cells"] if cell["cell_type"] == "code")
             scope = {}
             with self.assertRaisesRegex(RuntimeError, "Safety stop"):
@@ -159,7 +192,7 @@ class NotebookExampleChecks(unittest.TestCase):
         pairs = {}
         for variant in ("starter", "solution"):
             notebook = json.loads(
-                (NOTEBOOKS / f"01_troubleshooting_{variant}.ipynb").read_text()
+                (NOTEBOOKS / f"notebook_troubleshooting_{variant}.ipynb").read_text()
             )
             pairs[variant] = [
                 cell for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -210,7 +243,7 @@ class NotebookExampleChecks(unittest.TestCase):
         variants = {}
         for variant in ("starter", "solution"):
             notebook = json.loads(
-                (NOTEBOOKS / f"03_independent_challenge_{variant}.ipynb").read_text()
+                (NOTEBOOKS / f"10_independent_challenge_{variant}.ipynb").read_text()
             )
             variants[variant] = [
                 cell for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -275,7 +308,7 @@ class NotebookExampleChecks(unittest.TestCase):
 
     def test_challenge_answer_key_matches_independent_source_evidence(self):
         notebook = json.loads(
-            (NOTEBOOKS / "03_independent_challenge_solution.ipynb").read_text()
+            (NOTEBOOKS / "10_independent_challenge_solution.ipynb").read_text()
         )
         setup = ast.parse(next(
             "".join(cell["source"]) for cell in notebook["cells"]

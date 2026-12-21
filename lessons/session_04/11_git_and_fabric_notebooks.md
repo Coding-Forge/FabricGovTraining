@@ -32,7 +32,7 @@ The customer and presenter must verify these **before delivery**, during the
 - Each participant/pair has its own branch/workspace assignment and an agreed
   reviewer. Do not change the branch of a shared delivery/production workspace.
 - The exercise notebook is a separately imported copy of the
-  [read-only troubleshooting solution](notebooks/01_troubleshooting_solution.ipynb),
+  [read-only troubleshooting solution](notebooks/notebook_troubleshooting_solution.ipynb),
   named for the pair, for example `s04_git_pair01`, with the prepared default
   Lakehouse. Test its read-only run first.
 

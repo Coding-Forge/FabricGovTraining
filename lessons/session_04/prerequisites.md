@@ -37,7 +37,7 @@ including:
 
 - [Scenario inputs and answer keys](artifacts/data/scenario/).
 - [Main notebook lab](09_realistic_data_lab.md).
-- [Notebook 101 handout](00_notebook_101.md), [survival guide](notebook_survival_guide.md), and [eight importable starter/solution notebooks](notebooks/README.md).
+- [Notebook 101 handout](00_notebook_101.md), [survival guide](notebook_survival_guide.md), and [starter/solution notebook pairs for all 13 lessons](notebooks/README.md).
 - [Independent challenge](10_independent_challenge.md), [Git lesson](11_git_and_fabric_notebooks.md), and [VS Code lesson](12_vscode_connected_authoring.md).
 - [Scenario Warehouse setup](artifacts/sql/scenario_warehouse_setup.sql) and the two publication scripts linked from the lab.
 

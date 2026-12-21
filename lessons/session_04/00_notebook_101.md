@@ -325,7 +325,7 @@ like a desktop file.
 
 ## 9. Fix a broken notebook
 
-Import [the troubleshooting starter](notebooks/01_troubleshooting_starter.ipynb)
+Import [the troubleshooting starter](notebooks/notebook_troubleshooting_starter.ipynb)
 into a separate notebook with the prepared default Lakehouse. It reads only
 the first daily scenario CSV and has **three deliberate errors**:
 
@@ -343,7 +343,7 @@ not one of the intentional mistakes.
 
 After fixing all three, restart your own session and run the repaired notebook
 in order. All cells should succeed without a write. Use
-[the completed troubleshooting solution](notebooks/01_troubleshooting_solution.ipynb)
+[the completed troubleshooting solution](notebooks/notebook_troubleshooting_solution.ipynb)
 for comparison or recovery. A green solution run is not proof of learner repair.
 
 ## Completion evidence and transition
@@ -394,8 +394,8 @@ successful restart/read-back evidence; otherwise label that step skipped.
 No cleanup or target overwrite is implicit.
 
 **Next:** Review [when notebooks are justified](01_notebook_use_cases.md), then
-import [the main-lab starter](notebooks/02_main_lab_starter.ipynb). The
-[main-lab solution](notebooks/02_main_lab_solution.ipynb) contains worked practice
+import [the main-lab starter](notebooks/09_realistic_data_lab_starter.ipynb). The
+[main-lab solution](notebooks/09_realistic_data_lab_solution.ipynb) contains worked practice
 answers; both use the same validated scenario pipeline and an explicit
 write-approval gate. The [PySpark reference](08_pyspark_function_reference.md)
 is a lookup aid, not a vocabulary list to memorize. After the main lab, attempt the
