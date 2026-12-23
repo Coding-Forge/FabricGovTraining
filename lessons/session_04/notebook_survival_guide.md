@@ -16,9 +16,9 @@ current successful run.
 
 | Reference | Meaning |
 | --- | --- |
-| `Files/session_04/scenario/...` | Relative Spark path in the attached default Lakehouse |
+| `Files/session_04/data/scenario/...` | Relative Spark path in the attached default Lakehouse |
 | Path copied from Lakehouse UI | Explicit resource address; verify item/cloud and the copied path type |
-| ADLS endpoint + container/prefix | External source used by the prepared ingestion pipeline |
+| ADLS endpoint + container/prefix | External source if an optional ingestion pipeline is used |
 | `s04_lab_device_silver` | Spark table in the current Lakehouse/catalog context |
 | `gold.s04_lab_device_daily` | Warehouse table for Warehouse SQL, not an automatically shared Spark table |
 | Laptop Downloads folder | Not directly readable by the hosted notebook |

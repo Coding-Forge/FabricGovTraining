@@ -21,7 +21,7 @@ delivery day** as part of the [prerequisite gate](prerequisites.md).
 
 Create or use an approved training Lakehouse and attach it as the notebook's default Lakehouse. Use a separate Lakehouse per participant/pair. Check the actual runtime and table/schema naming behavior before class.
 
-Upload [orders.jsonl](artifacts/data/orders.jsonl) into `Files/session_04/orders/batch-001/orders.jsonl`. It contains one complete JSON object per line, not a single multiline JSON array.
+Create `session_04` under the Lakehouse **Files** and upload the entire [data folder](artifacts/data/) into it, preserving its structure. The input is `Files/session_04/data/orders.jsonl`. It contains one complete JSON object per line, not a single multiline JSON array.
 
 The upload supplies a local teaching source. The notebook then lands Bronze Delta evidence. This does not demonstrate a live application/API connection. An actual API implementation would additionally need approved authentication, pagination, retries, rate-limit handling, source completeness, and raw-response retention.
 
@@ -36,7 +36,7 @@ from decimal import Decimal
 from pyspark.sql import functions as F, types as T, Window
 
 BATCH_ID = "s04-orders-001"
-INPUT = "Files/session_04/orders/batch-001/orders.jsonl"
+INPUT = "Files/session_04/data/orders.jsonl"
 BRONZE = "s04_orders_bronze"
 SILVER = "s04_order_lines_silver"
 REJECTED = "s04_order_lines_rejected"

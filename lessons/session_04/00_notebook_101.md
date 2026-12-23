@@ -354,7 +354,7 @@ Use this map before troubleshooting a read:
 
 | Reference | What it means in this lesson |
 | --- | --- |
-| `Files/session_04/scenario/devices/*.csv` | Spark-relative path in the **default Lakehouse**, not a laptop folder |
+| `Files/session_04/data/scenario/devices/*.csv` | Spark-relative path in the **default Lakehouse**, not a laptop folder |
 | Explicit OneLake path copied from the UI | Resource-specific address; check which workspace/item it names and what path type was copied |
 | Approved ADLS DFS endpoint + container/prefix | External source for the prepared file-copy pipeline |
 | `s04_lab_device_silver` | Spark table resolved using the current Lakehouse/catalog/schema context |

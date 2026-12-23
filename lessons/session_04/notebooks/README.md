@@ -63,8 +63,10 @@ intentional failures.
    the Lakehouse SQL analytics endpoint and use the actual Lakehouse and schema
    names in the source queries. The files contain no customer resource IDs;
    verify attachments, access, endpoint synchronization, and language.
-4. Confirm the prerequisites' scenario files, manifest, and answer keys are
-   already in that Lakehouse. Notebook 101 creates its own four in-memory rows;
+4. Create `session_04` under Lakehouse **Files** and upload the entire
+   `lessons/session_04/artifacts/data` folder into it, preserving its structure.
+   Confirm the files are under `Files/session_04/data/`, including the scenario
+   sources, manifest, and answer keys. Notebook 101 creates its own four in-memory rows;
    the repair/main notebooks read the pre-staged scenario sources. The challenge
    reads persisted main-lab tables after that notebook succeeds.
 5. Rehearse the in-scope **solutions** in the approved environment, then test the
@@ -113,8 +115,8 @@ metadata for sensitive content.
 Use the supplied matching snapshot and record actual results in an approved
 customer location. Offline validation does not establish any step below.
 
-1. Complete [pre-delivery setup](../prerequisites.md), prove the actual ADLS
-   raw-copy path, and verify participant identity/access and source/answer keys.
+1. Complete [pre-delivery setup](../prerequisites.md), verify the uploaded folder
+   structure and participant identity/access, and check source/answer keys.
    Record cloud, runtime, assigned workspace/Lakehouse/Warehouse, and snapshot.
 2. Import the in-scope starter/solution items as separate notebooks, select
    PySpark, and verify the default Lakehouse and runtime. Record actual

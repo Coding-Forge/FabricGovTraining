@@ -126,7 +126,7 @@ restart your own session, and run your repaired notebook from the top.
         cell("code", """
 from pyspark.sql import types as T
 
-REPAIR_BASE = "Files/session_04/scenario"
+REPAIR_BASE = "Files/session_04/data/scenario"
 repair_fields = [
     "device_id", "event_id", "event_time_utc", "temperature_c",
     "firmware_version", "signal_strength_dbm", "ui_theme", "debug_message",

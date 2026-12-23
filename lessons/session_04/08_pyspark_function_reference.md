@@ -102,7 +102,7 @@ file_rows = (
     spark.read.schema(landing_schema)
     .option("header", True)
     .option("mode", "FAILFAST")
-    .csv("Files/session_04/devices/batch-001/device_readings.csv")
+    .csv("Files/session_04/data/device_readings.csv")
     .withColumn("source_file", F.input_file_name())
     .withColumn("batch_id", F.lit("s04-devices-001"))
     .withColumn("ingested_at_utc", F.current_timestamp())

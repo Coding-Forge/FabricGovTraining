@@ -31,13 +31,13 @@ when the surrounding requirements favor it.
 ## 1. Prepare and load the batch contract
 
 Use an approved, isolated default Lakehouse and Warehouse per participant/pair.
-Confirm the [mandatory setup](prerequisites.md) is signed off: the ADLS source
-files have already been copied to `Files/session_04/scenario/devices` and
-`Files/session_04/scenario/orders`, with `manifest.json` and `expected/` staged
-separately under `Files/session_04/scenario`. Preserve that structure; do not
-combine it with the micro-fixture inputs. Do not start first-time provisioning
-or uploads during delivery. An approved manual-upload fallback must have been
-agreed and labeled before class; it does not prove ADLS ingestion.
+Confirm the [mandatory setup](prerequisites.md) is signed off: create
+`session_04` under Lakehouse **Files** and upload the entire
+[data folder](artifacts/data/) into it before delivery, preserving its structure.
+The scenario sources are under `Files/session_04/data/scenario/devices` and
+`Files/session_04/data/scenario/orders`, alongside `manifest.json` and
+`expected/` under `Files/session_04/data/scenario`. Keep the micro fixtures
+outside the scenario source folders. This upload does not demonstrate ADLS ingestion.
 
 Use the imported Fabric PySpark starter, or run the Python blocks below as
 separate cells in order. The handout shows the worked practice answers. Spark
@@ -70,7 +70,7 @@ import json
 from decimal import Decimal
 from pyspark.sql import functions as F, types as T, Window
 
-BASE = "Files/session_04/scenario"
+BASE = "Files/session_04/data/scenario"
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 manifest = json.loads(
     spark.read.option("wholetext", True).text(BASE + "/manifest.json").first()[0]

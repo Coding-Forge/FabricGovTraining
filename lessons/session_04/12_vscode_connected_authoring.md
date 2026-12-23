@@ -79,7 +79,7 @@ A local Python interpreter or local Jupyter kernel is not an equivalent choice.
 Run the practice notebook's setup and first read-only preview. Verify:
 
 - `spark` is available on the intended Fabric runtime.
-- The correct `Files/session_04/scenario/devices/readings_2026-10-01.csv`
+- The correct `Files/session_04/data/scenario/devices/readings_2026-10-01.csv`
   source resolves in the approved default Lakehouse.
 - The notebook's execution can be observed in the actual Fabric session/run
   monitoring surface for the selected workspace. Record the run/session

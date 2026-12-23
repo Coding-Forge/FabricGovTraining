@@ -2,12 +2,12 @@
 
 **Audience:** Customer Azure/Fabric administrators, lab facilitator, and presenter  
 **Deadline:** Complete and verify this setup **before the day of delivery**.  
-**Default source:** ADLS Gen2, with raw files copied into Lakehouse Files.
+**Default source:** The supplied `artifacts/data` folder, uploaded to Lakehouse Files.
 
 This is preparation, not a delivery-day exercise. Participants should arrive
 with working access, approved connections, the correct data already landed, and
-training targets ready. During delivery, the presenter can explain or rerun the
-prepared ingestion; the session must not depend on first-time provisioning.
+training targets ready. The session must not depend on first-time provisioning
+or uploads.
 
 > **Presenter action: Check in with the customer 3-5 business days before
 > delivery.** Confirm the prerequisites have actually been completed, review the
@@ -27,8 +27,8 @@ prepared ingestion; the session must not depend on first-time provisioning.
 
 Use the customer's actual cloud, tenant, region, networking rules, and approved
 identity model. Commercial Fabric documentation is **not proof of GCC High
-availability**. If the required ADLS endpoint/authentication/network path is not
-supported in the target environment, escalate during preparation.
+availability**. If an optional ADLS ingestion demonstration is included, verify
+its endpoint, authentication, and network path during preparation.
 
 ## 2. Obtain the correct teaching data
 
@@ -59,7 +59,10 @@ independent expected results, and reproducibility; it does **not** verify Azure
 uploads, tenant permissions, Spark, Data Wrangler, SQL, or live copy activities.
 Do not regenerate or change the dataset after readiness sign-off.
 
-## 3. Prepare the ADLS Gen2 source
+## 3. Optional: Prepare an ADLS Gen2 source
+
+The notebook exercises use the direct folder upload in section 5. This section
+is only required if an ADLS ingestion demonstration is separately included.
 
 **Owner:** Customer Azure/storage administrator and data-upload owner.
 
@@ -94,7 +97,7 @@ Do not regenerate or change the dataset after readiness sign-off.
 
 The container and source prefix are examples; record the actual values.
 Do **not** upload the micro fixtures, `expected/`, or `manifest.json` into these
-source folders. The answer keys are separate teaching assets, staged in step 5.
+source folders. The answer keys are teaching assets, staged in step 5.
 
 Grant the upload operator the required scoped data-write permission and the
 approved pipeline connection identity **read/list** access to the source.
@@ -116,7 +119,7 @@ Do not weaken the customer's network controls to make the lab work.
 
 Create or allocate an approved training workspace/capacity and a separate
 Lakehouse and Warehouse **per participant/pair**, plus a presenter rehearsal
-environment. Source ADLS files can be shared read-only; fixed `s04_lab_` output
+environment. Optional source ADLS files can be shared read-only; fixed `s04_lab_` output
 tables must not have competing writers.
 
 Before delivery, verify:
@@ -127,8 +130,8 @@ Before delivery, verify:
   its table/schema naming behavior matches the notebook and copy selections.
 - The actual runtime starts and supports the lab's Spark expressions; Data
   Wrangler and notebook chart controls are available for the intended users.
-- The source ADLS connection is configured with an approved supported identity,
-  and the operators can use the connection without receiving its secrets.
+- If ADLS ingestion is included, its source connection uses an approved
+  supported identity, and operators can use it without receiving its secrets.
 - The Lakehouse and Warehouse connections, any required copy staging, and
   network routes work under the intended identities, not just an administrator.
 - The intended SQL operator can create the isolated training objects and
@@ -146,7 +149,7 @@ fresh target if the names already contain unknown data or incompatible schemas.
 
 Direct Spark-to-Warehouse writing is not required for this setup. Use the
 verified copy route; do not assume that optional connector identity/runtime
-support is the same as ADLS pipeline support.
+support is the same as pipeline support.
 
 Import the starter notebooks into each assigned environment **before class**,
 following [the notebook import guide](notebooks/README.md). Confirm PySpark and
@@ -181,13 +184,45 @@ labeled conceptual demonstration or omission in advance; do not bypass cloud,
 identity, network, or branch protections. This does not block the separately
 verified browser notebook path.
 
-## 5. Land the raw files and stage the answer keys
+## 5. Upload the data folder
 
 **Owner:** Lab facilitator, using the approved connections.
 
-Create a Fabric pipeline, for example `s04_prepare_raw_inputs`, with two copy
-activities. Configure **file-to-file Binary copy** on both ends so the notebook,
-not the ingestion pipeline, parses CSV/JSON and applies cleaning rules.
+In each assigned Lakehouse, create a folder named `session_04` under **Files**.
+Upload the entire supplied `lessons/session_04/artifacts/data` folder into
+`session_04`, preserving all filenames and nested folders. Verify that the
+result is `Files/session_04/data/`, not `Files/session_04/data/data/`.
+The final structure must include:
+
+```text
+Files/
+  session_04/
+    data/
+      device_readings.csv
+      orders.jsonl
+      scenario/
+        devices/              14 source CSV files
+        orders/               14 source JSON Lines files
+        expected/
+          device_daily.csv
+          order_lines.csv
+        manifest.json
+```
+
+Verify file counts, names, and sizes against the supplied package. Preserve the
+bytes and do not combine, re-save, clean, rename, or decompress records. The
+scenario inputs contain intentional bad values. The `expected/` files and
+manifest are teaching assets, not raw source data. The notebook reads explicit
+source globs, not the whole scenario tree. Do not upload or overwrite files
+while a notebook is using them, or delete unrelated files. Review unexpected
+destination files with the owner rather than performing a broad cleanup.
+
+The upload does not demonstrate ADLS ingestion. If a separate ADLS ingestion
+demonstration is in scope, use the optional source in section 3 and a Fabric
+pipeline such as `s04_prepare_raw_inputs` with two **file-to-file Binary copy**
+activities. Use an approved isolated or empty destination; do not overwrite
+the uploaded sources while they are in use. The notebook, not the pipeline,
+parses CSV/JSON and applies cleaning rules:
 
 | Setting | Device copy | Order copy |
 | --- | --- | --- |
@@ -198,7 +233,7 @@ not the ingestion pipeline, parses CSV/JSON and applies cleaning rules.
 | Recursive reading | Off; these folders have no nested inputs | Off |
 | Source and destination format | Binary | Binary |
 | Destination item/root | Assigned training Lakehouse / **Files** | Assigned training Lakehouse / **Files** |
-| Destination folder, relative to Files | `session_04/scenario/devices` | `session_04/scenario/orders` |
+| Destination folder, relative to Files | `session_04/data/scenario/devices` | `session_04/data/scenario/orders` |
 | Destination filenames | Preserve original names; do not merge | Preserve original names; do not merge |
 | Copy behavior | Preserve hierarchy relative to the selected source folder | Same |
 
@@ -207,38 +242,14 @@ disable source deletion after copy, and do not add transformations or column
 mappings. Select **Files**, not Tables. Do not use a shortcut for the default
 lab: a shortcut is a reference to the source, not a retained landing copy.
 
-Run the pipeline **before delivery** into every assigned Lakehouse. Verify
-successful activity runs, fourteen files per destination folder, unchanged
-filenames/file sizes, and the exact final paths below. Adjust the copy root if
+If using this alternative, run the pipeline **before delivery** into each
+relevant Lakehouse. Verify successful activity runs, fourteen files per
+destination folder, unchanged filenames/file sizes, and the final paths shown
+above. Adjust the copy root if
 it adds an unexpected extra source-folder level. Do not change the notebook
 path to conceal an incorrectly prepared folder tree.
 
-Using the Lakehouse's approved upload interface, separately upload
-`scenario/manifest.json` to `Files/session_04/scenario/manifest.json` and the two
-`scenario/expected/*.csv` files to `Files/session_04/scenario/expected/`.
-These are notebook answer keys, not raw source data. The final structure in
-**each** participant/pair Lakehouse must be:
-
-```text
-Files/session_04/scenario/
-  devices/              14 copied source CSV files
-  orders/               14 copied source JSON Lines files
-  expected/
-    device_daily.csv
-    order_lines.csv
-  manifest.json
-```
-
-Do not place another `scenario` folder inside this path. Do not read the entire
-tree as one dataset: the notebook's explicit source globs exclude answer keys.
-Do not rerun preparation while a notebook/copy is using the inputs, and do not
-delete or overwrite unrelated files. Review any unexpected destination files
-with the owner rather than performing a broad cleanup.
-
-If the presenter plans to use the optional micro examples, also pre-stage
-`orders.jsonl` at `Files/session_04/orders/batch-001/orders.jsonl` and
-`device_readings.csv` at `Files/session_04/devices/batch-001/device_readings.csv`.
-Keep them outside the scenario source folders. Prepare their separate
+If the presenter plans to use the optional micro examples, prepare their separate
 [micro-fixture Warehouse objects](04_warehouse_gold.md#1-prepare-fixed-contracts-in-an-isolated-warehouse)
 before delivery if that publication will be shown; never substitute their DDL
 or expected counts for the main lab.
@@ -256,7 +267,7 @@ Never switch to overwrite to bypass a rehearsal table. Record skipped optional
 writes explicitly.
 
 In the presenter rehearsal environment, run the **complete main lab** using the
-prepared source scope and intended identities. After proving ADLS-to-Files copy,
+prepared source scope and intended identities. After verifying the uploaded data,
 run notebook sections 1-8, including Wrangler/chart steps, to create and verify
 the transfer tables. Then configure and test the two Gold-staging copy
 activities from [main lab section 9](09_realistic_data_lab.md#9-copy-validate-and-publish-warehouse-gold),
@@ -277,7 +288,7 @@ to include Git/VS Code if those modules are in scope.
 
 | Evidence | Required result for scenario v1 |
 | --- | --- |
-| ADLS source and Lakehouse landing | 14 device files and 14 order files; matching names/sizes; successful raw-copy runs |
+| Lakehouse data upload | Micro fixtures, manifest, answer keys, 14 device files and 14 order files; matching names/sizes |
 | Device Bronze | 201,579 source rows, excluding CSV headers |
 | Orders Bronze | 5,000 JSON documents |
 | Device acceptance | 194,545 accepted events; 7,034 quarantined rows |
@@ -313,8 +324,8 @@ Record the following in the customer's approved coordination channel:
 | Delivery date and customer setup owner | Agreed date and responsible role/contact |
 | Materials | Supplied package snapshot and `s04-scenario-v1` |
 | Actual environment | Cloud/tenant, workspace, capacity, per-pair Lakehouse/Warehouse assignments |
-| Source | ADLS DFS endpoint, container, prefix; no credentials |
-| Execution | Connection names, intended identities, successful raw-copy and rehearsal run references |
+| Source | Uploaded package snapshot and Lakehouse path; ADLS endpoint/container/prefix if used; no credentials |
+| Execution | Connection names, intended identities, rehearsal run references, and raw-copy runs if used |
 | Participant readiness | Access and landing checks completed for each participant/pair |
 | Development modules | Git/VS Code included or excluded; actual provider/extension versions, connectivity, remote execution, and sync evidence if included |
 | Exceptions | Blocked step, owner, remediation deadline, and agreed impact |
@@ -324,12 +335,12 @@ If work is incomplete, assign owners and resolve it **before delivery day**.
 Reconfirm on the preceding business day. No confirmation means prerequisites
 are **not verified**; silence is not approval.
 
-If ADLS/copy or another required feature remains blocked, tell the customer
+If upload, Warehouse copy, or another required feature remains blocked, tell the customer
 before delivery and agree whether to reschedule or use an explicitly modified
-demonstration. An approved manual upload of the scenario folder can preserve
-the notebook exercises, but bypasses the ADLS ingestion objective and must be
-labeled as such. A SharePoint source is a separately agreed ingestion variant,
-not a drop-in replacement for this pipeline configuration. Prepared screenshots
+demonstration. If optional ADLS ingestion is blocked, the uploaded folder still
+supports notebook exercises but does not demonstrate ADLS ingestion. A SharePoint
+source is a separately agreed ingestion variant, not a drop-in replacement for
+the optional pipeline configuration. Prepared screenshots
 or a successful administrator session must not be reported as participant
 completion.
 

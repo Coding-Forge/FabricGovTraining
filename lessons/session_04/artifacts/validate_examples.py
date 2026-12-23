@@ -39,6 +39,38 @@ def scenario_devices():
 
 
 class NotebookExampleChecks(unittest.TestCase):
+    def test_notebook_lakehouse_paths_match_uploaded_data_folder(self):
+        expected = {
+            "02_nested_json_orders": 'INPUT = "Files/session_04/data/orders.jsonl"',
+            "03_device_telemetry": 'INPUT = "Files/session_04/data/device_readings.csv"',
+            "08_pyspark_function_reference": '"Files/session_04/data/device_readings.csv"',
+            "09_realistic_data_lab": 'BASE = "Files/session_04/data/scenario"',
+            "notebook_troubleshooting": 'REPAIR_BASE = "Files/session_04/data/scenario"',
+        }
+        for stem, reference in expected.items():
+            for variant in ("starter", "solution"):
+                name = f"{stem}_{variant}.ipynb"
+                notebook = json.loads((NOTEBOOKS / name).read_text())
+                text = "\n".join("".join(cell["source"]) for cell in notebook["cells"])
+                with self.subTest(notebook=name):
+                    self.assertIn(reference, text)
+        for path in NOTEBOOKS.glob("*.ipynb"):
+            text = path.read_text()
+            with self.subTest(notebook=path.name):
+                self.assertNotRegex(text, r"Files/session_04/(?!data/)")
+        for relative in (
+            "orders.jsonl",
+            "device_readings.csv",
+            "scenario/manifest.json",
+            "scenario/expected/device_daily.csv",
+            "scenario/expected/order_lines.csv",
+            "scenario/devices/readings_2026-10-01.csv",
+        ):
+            with self.subTest(data_file=relative):
+                self.assertTrue((DATA / relative).is_file())
+        self.assertEqual(len(list((SCENARIO / "devices").glob("*.csv"))), 14)
+        self.assertEqual(len(list((SCENARIO / "orders").glob("*.jsonl"))), 14)
+
     def test_importable_notebooks_are_clean_portable_and_current(self):
         names = {
             f"{stem}_{variant}.ipynb"

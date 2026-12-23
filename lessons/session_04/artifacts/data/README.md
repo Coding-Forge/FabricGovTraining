@@ -60,13 +60,13 @@ scenario/
 
 All records are synthetic; no customer systems or external downloads are used.
 The approximately 23 MB of materialized files are included so participants need
-not run a generator. Before delivery, upload only `devices/` and `orders/` to
-the approved ADLS Gen2 source, then copy them unchanged into the matching
-`Files/session_04/scenario` folders. Upload `manifest.json` and `expected/`
-separately as teaching assets, following the prerequisite guide. Direct upload
-of the entire `scenario` folder is an explicitly approved fallback, not the
-default source-ingestion path. Read only the explicit `devices/*.csv` or
-`orders/*.jsonl` source globs, never the whole scenario tree.
+not run a generator. Before delivery, create `session_04` under Lakehouse
+**Files**, then upload this entire `data` folder into it, preserving its
+structure. The result is `Files/session_04/data/`, including the micro fixtures
+and `scenario/` sources and answer keys. See the prerequisite guide for
+verification. This upload does not demonstrate ADLS ingestion. Read only the
+explicit `devices/*.csv` or `orders/*.jsonl` source globs, never the whole
+scenario tree.
 
 Maintainers can reproduce the shipped bytes using Python's standard library:
 

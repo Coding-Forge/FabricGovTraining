@@ -19,7 +19,7 @@ This nine-row fixture is deliberately small enough to explain. It is not a Spark
 If using this optional micro track, pre-stage its input **before the delivery
 day** as part of the [prerequisite gate](prerequisites.md).
 
-Use the isolated default Lakehouse from the notebook preflight. Upload [device_readings.csv](artifacts/data/device_readings.csv) to `Files/session_04/devices/batch-001/device_readings.csv`.
+Use the isolated default Lakehouse from the notebook preflight. Create `session_04` under **Files** and upload the entire [data folder](artifacts/data/) into it, preserving its structure. The input is `Files/session_04/data/device_readings.csv`.
 
 Use the current nine-column fixture, replacing an earlier four-column copy if present; do not add a second active file. The schema-overwrite options below deliberately update only the named isolated teaching tables to this revised contract. They are not a production schema-evolution policy.
 
@@ -35,7 +35,7 @@ The file also includes firmware and signal-strength context, plus export/UI/debu
 from pyspark.sql import functions as F, types as T, Window
 
 BATCH_ID = "s04-devices-001"
-INPUT = "Files/session_04/devices/batch-001/device_readings.csv"
+INPUT = "Files/session_04/data/device_readings.csv"
 BRONZE = "s04_device_events_bronze"
 SILVER = "s04_device_events_silver"
 REJECTED = "s04_device_events_rejected"
